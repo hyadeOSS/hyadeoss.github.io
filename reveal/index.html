@@ -83,6 +83,7 @@
   .frame.on .pins .dot { transform:translate(-50%,-50%) scale(1); }
   .frame.on .pins .tag { transform:translate(-50%,-50%) scale(1); opacity:1; }
 
+  .wip { display:inline-block; margin-top:16px; padding:6px 12px; border:1.5px solid var(--soft); border-radius:8px; font-weight:600; font-size:.95rem; color:var(--ink); }
   .wins { position:absolute; inset:0; opacity:0; animation:winsin .6s 1.5s ease-out forwards; }
   @keyframes winsin { to { opacity:1; } }
   .win { position:absolute; border-radius:1.4cqw; overflow:hidden; background:var(--panel); box-shadow:0 1.6cqw 4cqw rgba(8,4,22,.6); transform:translateY(3cqw); animation:winin .7s cubic-bezier(.2,.8,.2,1) forwards; }
@@ -179,7 +180,8 @@
   <section>
     <div class="copy">
       <h2 data-en="On FreeBSD, the whole screen." data-it="Su FreeBSD, tutto lo schermo."></h2>
-      <p data-en="On a FreeBSD computer HyadeOS can start at boot and be the only thing on screen, like an appliance. It manages Wi-Fi, settings and updates itself." data-it="Su un computer FreeBSD, HyadeOS può partire all'avvio ed essere l'unica cosa sullo schermo, come un elettrodomestico. Gestisce da sé Wi-Fi, impostazioni e aggiornamenti."></p>
+      <span class="wip" data-en="Work in progress" data-it="In sviluppo (WIP)"></span>
+      <p data-en="On a FreeBSD computer HyadeOS can start at boot and be the only thing on screen, like an appliance. It manages Wi-Fi, settings and updates itself. Not finished yet, but it works." data-it="Su un computer FreeBSD, HyadeOS può partire all'avvio ed essere l'unica cosa sullo schermo, come un elettrodomestico. Gestisce da sé Wi-Fi, impostazioni e aggiornamenti. Non è ancora finito, ma funziona."></p>
     </div>
     <div class="frame" data-mask="inset" data-term="2"></div>
   </section>
