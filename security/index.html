@@ -1,13 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>hyadeOS | Security Updates Center</title>
-    <script src="../theme/accent.js"></script>
-    <script src="../theme/mw-theme.js"></script>
-    <link rel="stylesheet" href="../theme/fonts/fonts.css">
+    <link rel="stylesheet" href="../reveal/fonts/fonts.css">
     <link rel="stylesheet" href="../theme/mw-design.css">
     <link rel="stylesheet" href="../theme/halo.css">
     <style>
@@ -91,33 +89,20 @@
         }
     </style>
     <link rel="stylesheet" href="../theme/mw-skin.css">
+    <link rel="stylesheet" href="../theme/site.css">
 </head>
 
 <body>
-    <canvas class="bg-dust" aria-hidden="true"></canvas>
-    <svg class="orbits" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g fill="none" stroke="currentColor">
-            <circle cx="1720" cy="380" r="620" stroke-opacity="0.07" />
-            <circle cx="1720" cy="380" r="700" stroke-opacity="0.04" />
-        </g>
-    </svg>
-    <div class="vignette" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
 
-    <header class="hud-top">
-        <div class="hud-left">
-            <a href="https://hyadeoss.github.io/" class="brand">
-                <img src="../images/hyadeos-icon.png" alt="hyadeOS">
-                <span>// System Archive</span>
-                <span class="ticks" aria-hidden="true"><i></i><i></i><i></i></span>
-            </a>
-            <span class="chip">Archive / SEC — Bulletins</span>
-        </div>
-        <div class="hud-right">
-            <span class="dot-line" aria-hidden="true"><span></span></span>
-            <span class="slogan">Discipline • Disclosure • Patch</span>
-            <a class="back-link" href="https://hyadeoss.github.io/">&larr; Home</a>
-        </div>
+    <header class="site-head">
+        <a class="logo" href="../" aria-label="HyadeOS"><img src="../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
+        <nav aria-label="Main">
+            <a data-keep href="../developers/index.html">Developers</a>
+            <a href="../compat/index.html">Compatibility</a>
+            <a href="../security/index.html" aria-current="page">Security</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a class="dl" href="../get/index.html">Download</a>
+        </nav>
     </header>
 
     <main class="doc">
@@ -142,35 +127,20 @@
         </ul>
     </main>
 
-    <footer class="site-footer">
-        <div>
-            <div class="signature">mariowstech</div>
-            <p>Made with <svg style="width:11px; vertical-align:middle; fill:currentColor;" viewBox="0 0 24 24"
-                    aria-label="love">
-                    <path
-                        d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg> by</p>
-        </div>
-        <div class="footer-lists">
-            <ul>
-                <li>@davidjone16</li>
-                <li>@erti</li>
-                <li>@kevadesu</li>
-            </ul>
-            <ul>
-                <li>@kianish</li>
-                <li>@diegoolivaa</li>
-                <li>and you!</li>
-            </ul>
-        </div>
-        <div class="footer-right">
-            <a href="https://hyadeoss.github.io/security">Security bulletins</a>
-            <a href="#">Join beta</a>
-        </div>
+    <footer class="site-foot">
+        <span>HyadeOS is free and open source.</span>
+        <nav aria-label="Footer">
+            <a href="../get/index.html">Download</a>
+            <a href="../developers/index.html">Developers</a>
+            <a href="../compat/index.html">Compatibility</a>
+            <a href="../security/index.html">Security</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
+        </nav>
     </footer>
 
     <script src="../theme/halo.js"></script>
-    <script src="../theme/mw-site.js"></script>
 </body>
 
 </html>
