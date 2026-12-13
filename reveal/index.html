@@ -18,10 +18,6 @@
   :root { --bg:#07050f; --panel:#0e0a1c; --ink:#f4f1fb; --soft:#c9c3dc; --line:#3a3159; --pink:#ff007f; --cyan:#00d4ff; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html { overflow-x:hidden; background:var(--bg); scroll-behavior:smooth; color-scheme:dark; }
-  html { scroll-snap-type:y mandatory; scroll-padding-top:0; }
-  @media (pointer:coarse) { html { scroll-snap-type:none; } }
-  section { scroll-snap-align:start; scroll-snap-stop:always; }
-  footer { scroll-snap-align:end; }
   #sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   body { font-family:'Bricolage Grotesque',system-ui,sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
   header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px clamp(20px,4vw,56px); background:var(--bg); }
@@ -388,41 +384,6 @@
     if (reduce) terms.forEach(function (t) { termRender(t, 999); });
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-  // one short wheel turn moves to the next full section (touch and keyboard use CSS scroll snapping)
-  (function () {
-    var busy = false, started = 0, lastWheel = 0;
-    function stops() { return Array.prototype.slice.call(document.querySelectorAll('section, footer')).map(function (e) { return e.offsetTop; }); }
-    addEventListener('wheel', function (e) {
-      if (e.ctrlKey || e.deltaY === 0 || Math.abs(e.deltaY) < 3 || e.target.closest('.nav')) return;
-      var now = performance.now();
-      if (busy) { if (now - lastWheel < 160 || now - started < 750) { lastWheel = now; e.preventDefault(); return; } busy = false; }
-      var t = stops(), y = scrollY, max = document.documentElement.scrollHeight - innerHeight, i = 0;
-      for (var k = 0; k < t.length; k++) if (t[k] <= y + 4) i = k;
-      var cur = t[i], nextTop = i + 1 < t.length ? t[i + 1] : max + 1;
-      // a block taller than the screen scrolls normally until its edge is reached
-      if (e.deltaY > 0 && y + innerHeight < nextTop - 4 && nextTop - cur > innerHeight + 4 && y + innerHeight < cur + (nextTop - cur) - 4) return;
-      var to = e.deltaY > 0 ? Math.min(nextTop, max) : (y > cur + 4 ? cur : t[Math.max(0, i - 1)]);
-      if (Math.abs(to - y) < 4) return;
-      e.preventDefault(); busy = true; started = lastWheel = now;
-      scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' });
-    }, { passive: false });
-  })();
-  // touch: a short swipe also moves to the next full section
-  (function () {
-    var sy = 0, sx = 0, y0 = 0, t0 = 0;
-    function stops() { return Array.prototype.slice.call(document.querySelectorAll('section, footer')).map(function (e) { return e.offsetTop; }); }
-    addEventListener('touchstart', function (e) { sy = e.touches[0].clientY; sx = e.touches[0].clientX; y0 = scrollY; t0 = performance.now(); }, { passive: true });
-    addEventListener('touchend', function (e) {
-      var dy = sy - e.changedTouches[0].clientY, dx = sx - e.changedTouches[0].clientX;
-      if (Math.abs(dy) < 25 || Math.abs(dx) > Math.abs(dy)) return;
-      var t = stops(), max = document.documentElement.scrollHeight - innerHeight, i = 0;
-      for (var k = 0; k < t.length; k++) if (t[k] <= y0 + 4) i = k;
-      var nextTop = i + 1 < t.length ? t[i + 1] : max + 1;
-      if (nextTop - t[i] > innerHeight + 4) return;
-      var to = dy > 0 ? Math.min(nextTop, max) : (y0 > t[i] + 4 ? t[i] : t[Math.max(0, i - 1)]);
-      scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' });
-    }, { passive: true });
-  })();
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
   apply(); update();
   setTimeout(function () { var h = frames[0]; h.classList.add('on'); }, 1700);
