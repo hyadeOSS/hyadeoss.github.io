@@ -8,46 +8,59 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --mist:#e8e2f7; --ink:#1b1033; --soft:#4a3f68; --orange:#ff552b; --violet:#bf00ff; --brand:linear-gradient(120deg,#ff552b,#bf00ff); }
+  :root { --bg:#05030c; --ink:#ffffff; --soft:rgba(255,255,255,.74); --pink:#ff007f; --violet:#7f00ff; --cyan:#00d4ff; --brand:linear-gradient(120deg,#ff007f,#7f00ff 55%,#00d4ff); }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html { background:var(--mist); scroll-behavior:smooth; }
-  body { font-family:'Bricolage Grotesque',system-ui,sans-serif; color:var(--ink); background:var(--mist); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
-  header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px clamp(20px,4vw,56px); background:linear-gradient(180deg,var(--mist) 55%,rgba(232,226,247,0)); }
+  html { overflow-x:clip; background:var(--bg); scroll-behavior:smooth; color-scheme:dark; }
+  #sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  body { font-family:'Bricolage Grotesque',system-ui,sans-serif; color:var(--ink); background:var(--bg); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+  header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px clamp(20px,4vw,56px); background:linear-gradient(180deg,rgba(5,3,12,.92) 55%,rgba(5,3,12,0)); }
   .logo { position:relative; display:block; height:30px; overflow:hidden; }
   .logo img { height:30px; width:auto; display:block; }
   /* one light sweep over the logo when the page opens */
-  .logo::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%); transform:translateX(-120%); animation:sweep 1.1s .9s ease-out 1 forwards; }
+  .logo::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%); transform:translateX(-120%); animation:sweep 1.1s .9s ease-out 1 forwards; }
   @keyframes sweep { to { transform:translateX(120%); } }
   .nav { display:flex; align-items:center; gap:clamp(10px,2vw,22px); }
   .nav a { color:var(--ink); text-decoration:none; font-weight:600; font-size:.95rem; padding:10px 4px; }
   .nav a:hover { text-decoration:underline; text-underline-offset:4px; }
-  .nav a.dl { background:var(--ink); color:#fff; border-radius:10px; padding:10px 16px; }
+  .nav a.dl { background:#fff; color:var(--bg); border-radius:10px; padding:10px 16px; }
   .nav a.dl:hover { text-decoration:none; transform:translateY(-1px); }
   .lang { min-height:40px; min-width:44px; background:none; color:var(--ink); border:1.5px solid var(--ink); border-radius:10px; padding:6px 12px; font:600 .9rem 'Bricolage Grotesque',system-ui,sans-serif; cursor:pointer; }
-  .lang:hover { background:var(--ink); color:var(--mist); }
-  section { min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(28px,5vw,72px); align-items:center; padding:110px clamp(20px,4vw,56px) 80px; max-width:1500px; margin:0 auto; }
+  .lang:hover { background:#fff; color:var(--bg); }
+  main, footer { position:relative; z-index:2; }
+  section { position:relative; overflow-x:clip; min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(28px,5vw,72px); align-items:center; padding:110px clamp(20px,4vw,56px) 80px; max-width:1500px; margin:0 auto; }
   section.flip { grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
   section.flip .copy { order:2; }
   h1,h2 { font-weight:800; letter-spacing:-.025em; line-height:1.03; }
   h1 { font-size:clamp(2.5rem,5.2vw,4.4rem); }
   h2 { font-size:clamp(2.1rem,4.2vw,3.4rem); }
   p { margin-top:20px; font-size:clamp(1.05rem,1.5vw,1.22rem); line-height:1.55; color:var(--soft); max-width:44ch; }
-  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em; background:rgba(27,16,51,.09); padding:2px 7px; border-radius:6px; color:var(--ink); }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em; background:rgba(255,255,255,.14); padding:2px 7px; border-radius:6px; color:#fff; }
   .btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:30px; }
   .btn { display:inline-block; padding:13px 22px; border-radius:12px; text-decoration:none; font-weight:600; color:var(--ink); border:1.5px solid var(--ink); transition:transform .15s; }
-  .btn.primary { background:var(--ink); color:#fff; }
+  .btn.primary { background:#fff; color:var(--bg); border-color:#fff; }
+  .btn:not(.primary):hover { background:rgba(255,255,255,.1); }
   .btn:hover { transform:translateY(-2px); }
-  :focus-visible { outline:3px solid var(--violet); outline-offset:3px; }
+  :focus-visible { outline:3px solid var(--cyan); outline-offset:3px; }
 
   /* kinetic title: words rise in one after another, on load */
   .kin .w { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; }
-  .kin .w > span { display:inline-block; transform:translateY(105%); animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i) * 70ms + 150ms); }
+  .kin .w > span { background:linear-gradient(90deg,#ff007f,#7f00ff,#00d4ff,#7f00ff,#ff007f); background-size:700% 100%; background-position:calc(var(--i) * 14%) 0; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; display:inline-block; transform:translateY(105%); animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i) * 70ms + 150ms); }
   @keyframes rise { to { transform:none; } }
 
+  section::before { content:""; position:absolute; z-index:-1; width:70vmin; height:70vmin; right:4%; top:50%; transform:translateY(-50%); background:radial-gradient(closest-side,rgba(127,0,255,.32),rgba(0,212,255,.08) 60%,transparent); filter:blur(10px); pointer-events:none; }
+  section.flip::before { right:auto; left:4%; background:radial-gradient(closest-side,rgba(255,0,127,.26),rgba(127,0,255,.1) 60%,transparent); }
+  /* the three stars of the brand, drifting in from apart */
+  .glyph { position:absolute; z-index:-1; width:min(34vmin,320px); aspect-ratio:459/449; right:1%; top:9%; opacity:.9; filter:drop-shadow(0 0 28px rgba(127,0,255,.7)); pointer-events:none; }
+  .glyph svg { width:100%; height:100%; overflow:visible; }
+  .glyph path { fill:#fff; transform-box:fill-box; transform-origin:center; animation:gather 2.2s cubic-bezier(.2,.8,.2,1) both, bob 7s 2.2s ease-in-out infinite; }
+  .glyph path:nth-child(1) { --dx:-60%; --dy:-40%; } .glyph path:nth-child(2) { --dx:-40%; --dy:80%; animation-delay:.15s,2.2s; } .glyph path:nth-child(3) { --dx:70%; --dy:-30%; animation-delay:.3s,2.2s; }
+  @keyframes gather { from { transform:translate(var(--dx),var(--dy)) scale(.2) rotate(120deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes bob { 50% { transform:translateY(-3%) rotate(4deg); } }
+  .glyph.big { right:8%; top:18%; width:min(44vmin,420px); }
   /* the frame that a mask uncovers */
-  .frame { --p:0; position:relative; aspect-ratio:16/9; border-radius:22px; container-type:inline-size; background:#1b1033; padding:3px; }
+  .frame { --p:0; position:relative; aspect-ratio:16/9; border-radius:22px; container-type:inline-size; background:#0b0618; padding:3px; }
   .frame::before { content:""; position:absolute; inset:0; border-radius:22px; background:var(--brand); }
-  .frame .inner { position:absolute; inset:3px; border-radius:19px; overflow:hidden; background:#1b1033; }
+  .frame .inner { position:absolute; inset:3px; border-radius:19px; overflow:hidden; background:#0b0618; }
   .frame img { position:absolute; left:0; width:100%; height:100%; top:0; object-fit:cover; transform:translateY(var(--py,0px)) scale(1.012); will-change:transform; }
   .frame[data-mask="inset"]  { clip-path:inset(calc((1 - var(--p)) * 46%) calc((1 - var(--p)) * 46%) round 22px); }
   .frame[data-mask="curtain"]{ clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0 round 22px); }
@@ -61,8 +74,8 @@
   .pins { position:absolute; inset:3px; pointer-events:none; }
   .pins svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
   .pins path { fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; filter:drop-shadow(0 1px 2px rgba(27,16,51,.5)); transition:stroke-dashoffset .6s ease-out; transition-delay:calc(var(--k) * 160ms); }
-  .pins .dot { position:absolute; width:2.1cqw; height:2.1cqw; min-width:10px; min-height:10px; border-radius:50%; background:var(--orange); border:2px solid #fff; transform:translate(-50%,-50%) scale(0); transition:transform .3s; transition-delay:calc(var(--k) * 160ms); }
-  .pins .tag { position:absolute; transform:translate(-50%,-50%) scale(.4); opacity:0; background:#fff; color:var(--ink); font-weight:700; font-size:max(12px,1.9cqw); padding:.45em .8em; border-radius:.7em; white-space:nowrap; box-shadow:0 4px 14px rgba(27,16,51,.35); transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .25s; transition-delay:calc(var(--k) * 160ms + 450ms); }
+  .pins .dot { position:absolute; width:2.1cqw; height:2.1cqw; min-width:10px; min-height:10px; border-radius:50%; background:var(--pink); border:2px solid #fff; box-shadow:0 0 12px var(--pink); transform:translate(-50%,-50%) scale(0); transition:transform .3s; transition-delay:calc(var(--k) * 160ms); }
+  .pins .tag { position:absolute; transform:translate(-50%,-50%) scale(.4); opacity:0; background:#fff; color:#120a25; font-weight:700; font-size:max(12px,1.9cqw); padding:.45em .8em; border-radius:.7em; white-space:nowrap; box-shadow:0 4px 14px rgba(27,16,51,.35); transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .25s; transition-delay:calc(var(--k) * 160ms + 450ms); }
   .frame.on .pins path { stroke-dashoffset:0; }
   .frame.on .pins .dot { transform:translate(-50%,-50%) scale(1); }
   .frame.on .pins .tag { transform:translate(-50%,-50%) scale(1); opacity:1; }
@@ -75,7 +88,7 @@
   .win.b { right:5%; top:26%; width:46%; animation-delay:1.8s; }
   @keyframes winin { to { opacity:1; transform:none; } }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  footer { max-width:1500px; margin:0 auto; padding:30px clamp(20px,4vw,56px) 44px; display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center; justify-content:space-between; color:var(--soft); font-size:.95rem; border-top:1.5px solid rgba(27,16,51,.15); }
+  footer { max-width:1500px; margin:0 auto; padding:30px clamp(20px,4vw,56px) 44px; display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center; justify-content:space-between; color:var(--soft); font-size:.95rem; border-top:1.5px solid rgba(255,255,255,.14); }
   footer nav { display:flex; gap:22px; flex-wrap:wrap; }
   footer a { color:var(--ink); text-decoration:none; font-weight:600; padding:8px 0; }
   footer a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -97,6 +110,7 @@
   @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
     .logo::after { display:none; }
+    .glyph path { animation:none; }
     .kin .w > span { animation:none; transform:none; }
     .frame { clip-path:none !important; animation:none !important; }
     .frame img { transform:none; }
@@ -106,6 +120,7 @@
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="../index.html" aria-label="HyadeOS"><img src="hyadeos-logo.svg" alt="HyadeOS"></a>
   <nav class="nav">
@@ -117,6 +132,7 @@
 </header>
 <main>
   <section class="hero">
+<div class="glyph" aria-hidden="true"><svg viewBox="0 0 459 449" id="G1"></svg></div>
     <div class="copy">
       <h1 class="kin" id="h1" data-en="A desktop that runs inside the system you already have." data-it="Un desktop che gira dentro il sistema che hai già."></h1>
       <p data-en="HyadeOS is free and open source. It runs on Windows, macOS and Linux as a separate space: its files, browser and messages stay apart from the system underneath." data-it="HyadeOS è libero e open source. Gira su Windows, macOS e Linux come uno spazio separato: i suoi file, il browser e i messaggi restano distinti dal sistema che c'è sotto."></p>
@@ -165,6 +181,7 @@
   </section>
 
   <section class="last">
+<div class="glyph big" aria-hidden="true"><svg viewBox="0 0 459 449" id="G2"></svg></div>
     <div class="copy">
       <h2 data-en="Try HyadeOS." data-it="Prova HyadeOS."></h2>
       <p data-en="It is free. Questions and ideas go to our Discord." data-it="È gratuito. Domande e idee si portano sul nostro Discord."></p>
@@ -191,6 +208,35 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lang = 'en';
   try { lang = localStorage.getItem('hyadeosSiteLang') || (/^it/i.test(navigator.language) ? 'it' : 'en'); } catch (e) {}
+
+  var STAR = '<path d="M72.9748 4.25183C75.5281 -1.41728 83.4575 -1.41728 86.0108 4.25183L106.728 50.2512C107.428 51.806 108.645 53.061 110.165 53.796L154.899 75.4297C160.347 78.0649 160.347 85.9423 154.899 88.5774L110.165 110.211C108.645 110.946 107.428 112.201 106.728 113.757L86.0108 159.756C83.4575 165.425 75.5281 165.425 72.9748 159.756L52.2574 113.757C51.5571 112.201 50.3404 110.946 48.8206 110.211L4.08662 88.5774C-1.36221 85.9423 -1.36221 78.0649 4.08662 75.4297L48.8206 53.796C50.3404 53.061 51.5571 51.806 52.2574 50.2512L72.9748 4.25183Z" /><path d="M98.1534 300.321C100.782 294.908 108.382 294.908 111.01 300.321L131.75 343.038C132.494 344.569 133.744 345.788 135.283 346.477L178.735 365.97C184.431 368.526 184.431 376.736 178.735 379.292L135.283 398.785C133.744 399.474 132.494 400.692 131.75 402.224L111.01 444.94C108.382 450.354 100.782 450.354 98.1534 444.94L77.4139 402.224C76.67 400.692 75.4196 399.474 73.8812 398.785L30.4288 379.292C24.7327 376.736 24.7328 368.526 30.4288 365.97L73.8812 346.477C75.4196 345.788 76.67 344.569 77.4139 343.038L98.1534 300.321Z" /><path d="M269.613 33.8688C275.108 21.4695 292.44 21.4695 297.935 33.8688L343.608 136.923C345.105 140.3 347.723 143.035 351.005 144.648L450.201 193.399C461.889 199.144 461.889 216.055 450.201 221.799L351.005 270.55C347.723 272.163 345.105 274.898 343.608 278.275L297.935 381.329C292.44 393.729 275.108 393.729 269.613 381.329L223.94 278.275C222.443 274.898 219.825 272.163 216.543 270.55L117.347 221.799C105.659 216.055 105.659 199.144 117.347 193.399L216.543 144.648C219.825 143.035 222.443 140.3 223.94 136.923L269.613 33.8688Z" />';
+  ['G1','G2'].forEach(function (id) { document.getElementById(id).innerHTML = STAR; });
+
+  // starfield: four-pointed sparkles that twinkle and drift with the scroll
+  (function () {
+    var cv = document.getElementById('sky'), c = cv.getContext('2d'), W = 0, H = 0, dpr = 1, stars = [], sy = 0, t0 = performance.now(), run = true;
+    function size() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(performance.now()); }
+    var N = innerWidth < 700 ? 70 : 130;
+    for (var i = 0; i < N; i++) stars.push({ x: Math.random(), y: Math.random(), z: Math.random(), r: 1 + Math.random() * 3.2, ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.6, h: [0, 270, 190, 330][i % 4] });
+    function spark(x, y, r, a, hue) {
+      c.globalAlpha = a; c.fillStyle = hue ? 'hsl(' + hue + ',100%78%)' : '#fff';
+      c.beginPath(); c.moveTo(x, y - r * 2.6); c.quadraticCurveTo(x, y, x + r * 2.6, y); c.quadraticCurveTo(x, y, x, y + r * 2.6); c.quadraticCurveTo(x, y, x - r * 2.6, y); c.quadraticCurveTo(x, y, x, y - r * 2.6); c.fill();
+    }
+    function draw(now) {
+      c.clearRect(0, 0, W, H); var t = (now - t0) / 1000;
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i], depth = .25 + s.z * .75, y = ((s.y * H - sy * depth * .35) % H + H) % H;
+        var tw = reduce ? .8 : .45 + .55 * Math.abs(Math.sin(t * s.sp + s.ph));
+        spark(s.x * W, y, s.r * (.5 + depth * .6), tw * (.35 + depth * .65), s.h);
+      }
+      c.globalAlpha = 1;
+    }
+    function loop(now) { if (!run) return; draw(now); requestAnimationFrame(loop); }
+    addEventListener('scroll', function () { sy = scrollY; if (reduce) draw(performance.now()); }, { passive: true });
+    addEventListener('resize', size);
+    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run && !reduce) requestAnimationFrame(loop); });
+    size(); if (!reduce) requestAnimationFrame(loop);
+  })();
 
   // build the frames: screenshot or terminal, plus labels
   var frames = Array.prototype.slice.call(document.querySelectorAll('.frame'));
