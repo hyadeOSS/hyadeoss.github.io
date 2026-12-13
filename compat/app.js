@@ -5,7 +5,7 @@
   'use strict';
 
   var C = window.HyadeCompat;
-  var PAGE_URL = 'https://hyadeos.github.io/compat/';
+  var PAGE_URL = 'https://hyadeoss.github.io/compat/';
   var lastResult = null;
 
   function $(id) { return document.getElementById(id); }
