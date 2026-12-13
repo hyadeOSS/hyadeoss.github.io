@@ -110,9 +110,9 @@
   .last { text-align:left; }
   @media (max-width:640px) { .nav a:not(.dl) { display:none; } }
   @media (max-width:860px) {
-    section, section.flip { grid-template-columns:minmax(0,1fr); min-height:0; padding-top:96px; gap:28px; }
+    section, section.flip { grid-template-columns:minmax(0,1fr); min-height:100vh; min-height:100svh; align-content:center; padding-top:96px; gap:28px; }
     section.flip .copy { order:0; }
-    .hero { padding-top:96px; }
+    .glyph, .glyph.big { position:static; width:84px; margin:0 0 -8px; opacity:.9; }
   }
   @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
@@ -277,7 +277,7 @@
       var grp = document.createElement('div'); grp.className = 'wins'; grp.appendChild(w1); grp.appendChild(w2); inner.appendChild(grp);
     }
     if (f.dataset.pins) {
-      var pins = JSON.parse(f.dataset.pins), box = document.createElement('div'); box.className = 'pins';
+      var pins = JSON.parse(f.dataset.pins), box = document.createElement('div'); box.className = 'pins'; f._pins = pins;
       var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1280 720'); svg.setAttribute('preserveAspectRatio', 'none'); box.appendChild(svg);
       pins.forEach(function (p, k) {
         var path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'M' + p.x + ' ' + p.y + ' L' + p.lx + ' ' + p.ly); path.setAttribute('pathLength', '1'); path.style.setProperty('--k', k); svg.appendChild(path);
@@ -301,6 +301,30 @@
     });
   }
 
+  // keep every label inside its frame and off the other labels (matters on narrow screens)
+  function layoutPins(f) {
+    var box = f.querySelector('.pins'); if (!box || !f._pins) return;
+    var r = box.getBoundingClientRect(); if (!r.width) return;
+    var tags = box.querySelectorAll('.tag'), paths = box.querySelectorAll('path'), placed = [];
+    f._pins.forEach(function (p, i) {
+      var t = tags[i], tw = t.offsetWidth, th = t.offsetHeight;
+      var cx = p.lx / 1280 * r.width, cy = p.ly / 720 * r.height;
+      for (var pass = 0; pass < 4; pass++) {
+        cx = Math.min(Math.max(cx, tw / 2 + 4), r.width - tw / 2 - 4);
+        cy = Math.min(Math.max(cy, th / 2 + 4), r.height - th / 2 - 4);
+        var hit = placed.filter(function (q) { return Math.abs(cx - q.x) < (tw + q.w) / 2 + 4 && Math.abs(cy - q.y) < (th + q.h) / 2 + 4; })[0];
+        if (!hit) break;
+        cy = hit.y - (th + hit.h) / 2 - 6; if (cy < th / 2 + 4) cy = hit.y + (th + hit.h) / 2 + 6;
+      }
+      placed.push({ x: cx, y: cy, w: tw, h: th });
+      t.style.left = cx + 'px'; t.style.top = cy + 'px';
+      paths[i].setAttribute('d', 'M' + p.x + ' ' + p.y + ' L' + (cx / r.width * 1280) + ' ' + (cy / r.height * 720));
+    });
+  }
+  function layoutAll() { frames.forEach(layoutPins); }
+  addEventListener('resize', layoutAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutAll);
+
   function apply() {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-en]').forEach(function (el) {
@@ -309,7 +333,7 @@
     });
     document.querySelectorAll('img[data-alt-en]').forEach(function (i) { i.alt = i.getAttribute('data-alt-' + lang); });
     document.getElementById('lang').textContent = lang === 'en' ? 'IT' : 'EN';
-    termReset();
+    termReset(); layoutAll();
   }
   document.getElementById('lang').addEventListener('click', function () {
     lang = lang === 'en' ? 'it' : 'en';
