@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyadeOS: one desktop, every system</title>
+<meta name="description" content="HyadeOS is a free, fast, open-source desktop that runs on top of Windows, macOS, Linux and FreeBSD. Scroll through it.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../theme/fonts/fonts.css">
+<style>
+  :root { --bg: #05070d; --ink: #f4f6fb; --muted: #aab3c7; --accent: #7fb2ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; background: var(--bg); }
+  body { font-family: 'Poppins', system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow-x: hidden; }
+  #tunnel { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  .no-gl #tunnel, .still #tunnel { display: none; }
+  .no-gl body, body.still { background: radial-gradient(ellipse at 50% 30%, #12203f, var(--bg) 70%); }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; }
+  header a.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; letter-spacing: .02em; }
+  header img { width: 28px; height: 28px; }
+  .lang { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .85rem; cursor: pointer; }
+  .lang:hover { background: rgba(255,255,255,.16); }
+  main { position: relative; z-index: 2; }
+  section { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 96px 24px; text-align: center; }
+  section .box { width: 100%; max-width: 720px; padding: 28px 30px; border-radius: 22px; background: rgba(5,7,13,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .kicker { font-size: .8rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  h1 { font-size: clamp(2.4rem, 8vw, 5.4rem); line-height: 1.04; font-weight: 600; }
+  h2 { font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.1; font-weight: 600; }
+  p { color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.2rem); line-height: 1.6; margin-top: 16px; }
+  .accent { color: var(--accent); }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; text-decoration: none; color: var(--ink); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); font-weight: 500; }
+  .btn.primary { background: var(--accent); color: #06101f; box-shadow: none; }
+  .btn:hover { filter: brightness(1.15); }
+  .hint { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 5; font-size: .78rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); transition: opacity .4s; }
+  .gallery { display: none; }
+  .still .gallery, .no-gl .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; max-width: 1000px; margin: 28px auto 0; }
+  .gallery img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+  .still .hint, .no-gl .hint { display: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<canvas id="tunnel" aria-hidden="true"></canvas>
+<header>
+  <a class="brand" href="../index.html"><img src="../images/tristar.png" alt="">HyadeOS</a>
+  <button class="lang" id="lang" type="button" aria-label="Language">IT</button>
+</header>
+<div class="hint" id="hint" data-en="Scroll" data-it="Scorri">Scroll</div>
+<main>
+  <section id="welcome">
+    <div class="box">
+      <div class="kicker" data-en="HyadeOS" data-it="HyadeOS">HyadeOS</div>
+      <h1 data-en="One desktop,<br><span class='accent'>every system.</span>" data-it="Un desktop,<br><span class='accent'>ogni sistema.</span>">One desktop,<br><span class="accent">every system.</span></h1>
+      <p data-en="Free, fast and open source. Scroll to fly through it." data-it="Libero, veloce e open source. Scorri per volarci dentro.">Free, fast and open source. Scroll to fly through it.</p>
+    </div>
+  </section>
+  <section id="reimagined">
+    <div class="box">
+      <div class="kicker" data-en="The desktop" data-it="Il desktop">The desktop</div>
+      <h2 data-en="The desktop you know and love, <span class='accent'>reimagined.</span>" data-it="Il desktop che conosci e ami, <span class='accent'>reimmaginato.</span>">The desktop you know and love, <span class="accent">reimagined.</span></h2>
+      <div class="gallery">
+        <img src="shot-desktop.webp" alt="The HyadeOS desktop" loading="lazy">
+        <img src="shot-settings.webp" alt="HyadeOS Settings" loading="lazy">
+        <img src="shot-store.webp" alt="The HyadeOS Store" loading="lazy">
+      </div>
+    </div>
+  </section>
+  <section id="host">
+    <div class="box">
+      <div class="kicker" data-en="Host" data-it="Dove gira">Host</div>
+      <h2 data-en="We run on top of your existing OS." data-it="Giriamo sopra il tuo sistema.">We run on top of your existing OS.</h2>
+      <p data-en="Web based, RAM efficient and a separate environment, detached from your system. It does not matter if you run x86, ARM or a potato: your files, your browser and your messages stay yours." data-it="Basato sul web, leggero con la RAM e separato dal tuo sistema. Che tu abbia x86, ARM o una patata, i tuoi file, il tuo browser e i tuoi messaggi restano tuoi.">Web based, RAM efficient and a separate environment, detached from your system. It does not matter if you run x86, ARM or a potato: your files, your browser and your messages stay yours.</p>
+    </div>
+  </section>
+  <section id="apps">
+    <div class="box">
+      <div class="kicker" data-en="Applications" data-it="Applicazioni">Applications</div>
+      <h2 data-en="Fast, reliable, open-source apps." data-it="App veloci, affidabili e open source.">Fast, reliable, open-source apps.</h2>
+      <p data-en="Whatever you need to do, there is an app for it, and a Store with community-made ones. Need even more? Build your own." data-it="Qualunque cosa ti serva, c'è un'app, e uno Store con quelle della community. Ti serve altro? Creala tu.">Whatever you need to do, there is an app for it, and a Store with community-made ones. Need even more? Build your own.</p>
+    </div>
+  </section>
+  <section id="develop">
+    <div class="box">
+      <div class="kicker" data-en="Developers" data-it="Sviluppatori">Developers</div>
+      <h2 data-en="Wait, did we hear <span class='accent'>develop?</span>" data-it="Aspetta, hai detto <span class='accent'>sviluppare?</span>">Wait, did we hear <span class="accent">develop?</span></h2>
+      <div class="btns">
+        <a class="btn primary" href="../developers/index.html" data-en="Learn more" data-it="Scopri di più">Learn more</a>
+        <a class="btn" href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione">Docs</a>
+      </div>
+    </div>
+  </section>
+  <section id="switch">
+    <div class="box">
+      <div class="kicker" data-en="Get it" data-it="Provalo">Get it</div>
+      <h1 data-en="Ready to make the <span class='accent'>switch?</span>" data-it="Pronto al <span class='accent'>cambio?</span>">Ready to make the <span class="accent">switch?</span></h1>
+      <div class="btns">
+        <a class="btn primary" href="../get/index.html" data-en="Get HyadeOS" data-it="Scarica HyadeOS">Get HyadeOS</a>
+        <a class="btn" href="https://discord.gg/QxjDUeQGMu" rel="noopener" data-en="Work with us" data-it="Lavora con noi">Work with us</a>
+        <a class="btn" href="https://github.com/HyadeOS/" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  // Language: follows the browser, can be switched; the choice is remembered.
+  (function () {
+    var lang = 'en';
+    try { lang = localStorage.getItem('hyadeosSiteLang') || (/^it/i.test(navigator.language) ? 'it' : 'en'); } catch (e) {}
+    function apply() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-en]').forEach(function (el) { el.innerHTML = el.getAttribute('data-' + lang); });
+      document.getElementById('lang').textContent = lang === 'en' ? 'IT' : 'EN';
+    }
+    document.getElementById('lang').addEventListener('click', function () {
+      lang = lang === 'en' ? 'it' : 'en';
+      try { localStorage.setItem('hyadeosSiteLang', lang); } catch (e) {}
+      apply();
+    });
+    apply();
+  })();
+</script>
+<script type="module">
+  // The hyperspace tunnel. Scroll moves the camera down a tube whose walls are screens of HyadeOS.
+  // It stays out of the way: no WebGL, reduced motion, or a slow computer switch it off or down,
+  // and every word on the page is normal HTML.
+  const root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) { document.body.classList.add('still'); }
+  let THREE;
+  try { THREE = await import('./three.module.min.js'); } catch (e) { root.classList.add('no-gl'); }
+  const canvas = document.getElementById('tunnel');
+  let renderer = null;
+  if (THREE && !still) {
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); }
+    catch (e) { root.classList.add('no-gl'); }
+  }
+  if (renderer) {
+    const small = innerWidth < 700;
+    const SHOTS = ['shot-desktop.webp', 'shot-settings.webp', 'shot-store.webp'];
+    const RADIUS = 5.2, SIDES = small ? 8 : 12, RINGS = small ? 26 : 40, GAP = 2.6;
+    const panelW = (2 * Math.PI * RADIUS / SIDES) * 0.88, panelH = panelW * 0.58;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05070d);
+    scene.fog = new THREE.Fog(0x05070d, 14, RINGS * GAP * 0.75);
+    const camera = new THREE.PerspectiveCamera(70, 1, 0.1, RINGS * GAP + 20);
+    const loader = new THREE.TextureLoader();
+    const geometry = new THREE.PlaneGeometry(panelW, panelH);
+    const per = Math.ceil(SIDES * RINGS / SHOTS.length);
+    const meshes = SHOTS.map((src) => {
+      const map = loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; });
+      map.colorSpace = THREE.SRGBColorSpace;
+      const material = new THREE.MeshBasicMaterial({ map, fog: true, side: THREE.DoubleSide });
+      const mesh = new THREE.InstancedMesh(geometry, material, per);
+      mesh.count = 0; mesh.frustumCulled = false; scene.add(mesh); return mesh;
+    });
+    const m = new THREE.Object3D();
+    let n = 0;
+    for (let r = 0; r < RINGS; r++) {
+      for (let s = 0; s < SIDES; s++) {
+        const a = (s / SIDES) * Math.PI * 2 + r * 0.33;
+        const mesh = meshes[(r * 3 + s) % meshes.length];
+        m.position.set(Math.cos(a) * RADIUS, Math.sin(a) * RADIUS, -r * GAP - 6);
+        m.up.set(-Math.sin(a), Math.cos(a), 0);   // along the ring, so the lookAt is never degenerate
+        m.lookAt(0, 0, m.position.z);              // the picture faces the axis of the tube
+        m.updateMatrix();
+        mesh.setMatrixAt(mesh.count++, m.matrix);
+        n++;
+      }
+    }
+    meshes.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
+    // Stars along the tube.
+    const starCount = small ? 500 : 1400, pos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const a = Math.random() * Math.PI * 2, rad = 1 + Math.random() * (RADIUS - 1.4);
+      pos[i * 3] = Math.cos(a) * rad; pos[i * 3 + 1] = Math.sin(a) * rad; pos[i * 3 + 2] = -Math.random() * RINGS * GAP;
+    }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+    const dc = dot.getContext('2d'), grad = dc.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+    dc.fillStyle = grad; dc.fillRect(0, 0, 32, 32);
+    scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbcd4ff, size: 0.07, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, opacity: 0.9, fog: true })));
+
+    function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+    addEventListener('resize', resize); resize();
+    let target = 0, current = 0, px = 0, py = 0, tx = 0, ty = 0;
+    const length = (RINGS - 4) * GAP;
+    function onScroll() {
+      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      target = Math.min(1, Math.max(0, scrollY / max));
+      document.getElementById('hint').style.opacity = scrollY > 40 ? '0' : '1';
+    }
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); }, { passive: true });
+    // Slow computers: drop resolution first, then the far rings' fog distance.
+    let slowFrames = 0, frames = 0, last = performance.now(), level = 0, started = performance.now();
+    let running = true;
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); loop(); } });
+    function loop() {
+      if (!running) return;
+      const now = performance.now(), dt = now - last; last = now;
+      if (now - started > 1500 && level < 2) {
+        frames++; if (dt > 34) slowFrames++;
+        if (frames >= 60) {
+          if (slowFrames / frames > 0.4) {
+            level++;
+            if (level === 1) renderer.setPixelRatio(1);
+            if (level === 2) { renderer.setPixelRatio(0.75); scene.fog.far = RINGS * GAP * 0.35; }
+            resize();
+          }
+          frames = 0; slowFrames = 0;
+        }
+      }
+      current += (target - current) * Math.min(1, dt / 160);
+      px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+      camera.position.set(px * 1.2, -py * 1.2, -current * length);
+      camera.rotation.z = current * Math.PI * 1.5;
+      camera.lookAt(px * 0.6, -py * 0.6, -current * length - 8);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+</script>
+</body>
+</html>
