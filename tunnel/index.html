@@ -3,107 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyadeOS: one desktop, every system</title>
-<meta name="description" content="HyadeOS is a free, fast, open-source desktop that runs on top of Windows, macOS, Linux and FreeBSD. Scroll through it.">
+<title>HyadeOS: a desktop that runs inside the system you already have</title>
+<meta name="description" content="HyadeOS is a free, open-source desktop that runs on Windows, macOS and Linux as a separate space. Scroll through its dock, settings, Store and terminal.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../theme/fonts/fonts.css">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --bg: #05070d; --ink: #f4f6fb; --muted: #aab3c7; --accent: #7fb2ff; }
+  :root {
+    --mist: #e8e2f7;
+    --ink: #1b1033;
+    --ink-soft: #4a3f68;
+    --orange: #ff552b;
+    --violet: #bf00ff;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: auto; background: var(--bg); }
-  body { font-family: 'Poppins', system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow-x: hidden; }
+  html { background: var(--mist); }
+  body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--ink); background: var(--mist); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
   #tunnel { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
   .no-gl #tunnel, .still #tunnel { display: none; }
-  .no-gl body, body.still { background: radial-gradient(ellipse at 50% 30%, #12203f, var(--bg) 70%); }
-  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; }
-  header a.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; letter-spacing: .02em; }
-  header img { width: 28px; height: 28px; }
-  .lang { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .85rem; cursor: pointer; }
-  .lang:hover { background: rgba(255,255,255,.16); }
+  /* The text sits on the left; the tunnel opens on the right. A soft wash keeps the words readable over passing cards. */
+  .wash { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, var(--mist) 0%, rgba(232,226,247,.94) 26%, rgba(232,226,247,0) 62%); }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 16px clamp(20px, 4vw, 56px); background: linear-gradient(180deg, var(--mist) 55%, rgba(232,226,247,0)); }
+  header img { height: 30px; width: auto; display: block; }
+  .lang { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; padding: 6px 12px; font: 600 .85rem 'Bricolage Grotesque', system-ui, sans-serif; cursor: pointer; }
+  .lang:hover { background: var(--ink); color: var(--mist); }
   main { position: relative; z-index: 2; }
-  section { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 96px 24px; text-align: center; }
-  section .box { width: 100%; max-width: 720px; padding: 28px 30px; border-radius: 22px; background: rgba(5,7,13,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
-  .kicker { font-size: .8rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
-  h1 { font-size: clamp(2.4rem, 8vw, 5.4rem); line-height: 1.04; font-weight: 600; }
-  h2 { font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.1; font-weight: 600; }
-  p { color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.2rem); line-height: 1.6; margin-top: 16px; }
-  .accent { color: var(--accent); }
-  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
-  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; text-decoration: none; color: var(--ink); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); font-weight: 500; }
-  .btn.primary { background: var(--accent); color: #06101f; box-shadow: none; }
-  .btn:hover { filter: brightness(1.15); }
-  .hint { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 5; font-size: .78rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); transition: opacity .4s; }
+  section { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 110px clamp(20px, 4vw, 56px) 80px; }
+  .copy { width: min(540px, 100%); }
+  h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: 1.03; }
+  h1 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); }
+  h2 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); }
+  p { margin-top: 20px; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.55; color: var(--ink-soft); max-width: 46ch; }
+  code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: .9em; background: rgba(27,16,51,.09); padding: 2px 7px; border-radius: 6px; color: var(--ink); }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 1rem; color: var(--ink); border: 1.5px solid var(--ink); }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn { transition: transform .15s; }
   .gallery { display: none; }
-  .still .gallery, .no-gl .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; max-width: 1000px; margin: 28px auto 0; }
-  .gallery img { width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+  .still .gallery, .no-gl .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; margin-top: 26px; }
+  .gallery img { width: 100%; border-radius: 12px; box-shadow: 0 6px 24px rgba(27,16,51,.22); }
+  .still .wash, .no-gl .wash { background: none; }
+  .hint { position: fixed; left: clamp(20px, 4vw, 56px); bottom: 22px; z-index: 5; font-size: .9rem; color: var(--ink-soft); transition: opacity .4s; }
   .still .hint, .no-gl .hint { display: none; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  @media (max-width: 800px) {
+    .wash { background: linear-gradient(0deg, var(--mist) 0%, rgba(232,226,247,.92) 45%, rgba(232,226,247,0) 85%); }
+    section { align-items: flex-end; padding-bottom: 64px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="tunnel" aria-hidden="true"></canvas>
+<div class="wash" aria-hidden="true"></div>
 <header>
-  <a class="brand" href="../index.html"><img src="../images/tristar.png" alt="">HyadeOS</a>
+  <a href="../index.html" aria-label="HyadeOS"><img src="hyadeos-logo.svg" alt="HyadeOS"></a>
   <button class="lang" id="lang" type="button" aria-label="Language">IT</button>
 </header>
-<div class="hint" id="hint" data-en="Scroll" data-it="Scorri">Scroll</div>
+<div class="hint" id="hint" data-en="Scroll to go in" data-it="Scorri per entrare">Scroll to go in</div>
 <main>
   <section id="welcome">
-    <div class="box">
-      <div class="kicker" data-en="HyadeOS" data-it="HyadeOS">HyadeOS</div>
-      <h1 data-en="One desktop,<br><span class='accent'>every system.</span>" data-it="Un desktop,<br><span class='accent'>ogni sistema.</span>">One desktop,<br><span class="accent">every system.</span></h1>
-      <p data-en="Free, fast and open source. Scroll to fly through it." data-it="Libero, veloce e open source. Scorri per volarci dentro.">Free, fast and open source. Scroll to fly through it.</p>
-    </div>
-  </section>
-  <section id="reimagined">
-    <div class="box">
-      <div class="kicker" data-en="The desktop" data-it="Il desktop">The desktop</div>
-      <h2 data-en="The desktop you know and love, <span class='accent'>reimagined.</span>" data-it="Il desktop che conosci e ami, <span class='accent'>reimmaginato.</span>">The desktop you know and love, <span class="accent">reimagined.</span></h2>
-      <div class="gallery">
-        <img src="shot-desktop.webp" alt="The HyadeOS desktop" loading="lazy">
-        <img src="shot-settings.webp" alt="HyadeOS Settings" loading="lazy">
-        <img src="shot-store.webp" alt="The HyadeOS Store" loading="lazy">
+    <div class="copy">
+      <h1 data-en="A desktop that runs inside the system you already have." data-it="Un desktop che gira dentro il sistema che hai già.">A desktop that runs inside the system you already have.</h1>
+      <p data-en="HyadeOS is free and open source. It runs on Windows, macOS and Linux as a separate space: its files, browser and messages stay apart from the system underneath." data-it="HyadeOS è libero e open source. Gira su Windows, macOS e Linux come uno spazio separato: i suoi file, il browser e i messaggi restano distinti dal sistema che c'è sotto.">HyadeOS is free and open source. It runs on Windows, macOS and Linux as a separate space: its files, browser and messages stay apart from the system underneath.</p>
+      <div class="btns">
+        <a class="btn primary" href="../get/index.html" data-en="Download" data-it="Scarica">Download</a>
+        <a class="btn" href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Read the docs" data-it="Leggi la documentazione">Read the docs</a>
       </div>
     </div>
   </section>
-  <section id="host">
-    <div class="box">
-      <div class="kicker" data-en="Host" data-it="Dove gira">Host</div>
-      <h2 data-en="We run on top of your existing OS." data-it="Giriamo sopra il tuo sistema.">We run on top of your existing OS.</h2>
-      <p data-en="Web based, RAM efficient and a separate environment, detached from your system. It does not matter if you run x86, ARM or a potato: your files, your browser and your messages stay yours." data-it="Basato sul web, leggero con la RAM e separato dal tuo sistema. Che tu abbia x86, ARM o una patata, i tuoi file, il tuo browser e i tuoi messaggi restano tuoi.">Web based, RAM efficient and a separate environment, detached from your system. It does not matter if you run x86, ARM or a potato: your files, your browser and your messages stay yours.</p>
+  <section id="desktop">
+    <div class="copy">
+      <h2 data-en="Dock, search and control panel." data-it="Dock, ricerca e pannello di controllo.">Dock, search and control panel.</h2>
+      <p data-en="Pin your apps to the dock, search from the taskbar, and open the control panel to change Wi-Fi, volume and brightness." data-it="Fissa le app nel dock, cerca dalla barra e apri il pannello di controllo per cambiare Wi-Fi, volume e luminosità.">Pin your apps to the dock, search from the taskbar, and open the control panel to change Wi-Fi, volume and brightness.</p>
+      <div class="gallery"><img src="shot-desktop.webp" alt="The HyadeOS desktop with its dock and taskbar" loading="lazy"></div>
     </div>
   </section>
-  <section id="apps">
-    <div class="box">
-      <div class="kicker" data-en="Applications" data-it="Applicazioni">Applications</div>
-      <h2 data-en="Fast, reliable, open-source apps." data-it="App veloci, affidabili e open source.">Fast, reliable, open-source apps.</h2>
-      <p data-en="Whatever you need to do, there is an app for it, and a Store with community-made ones. Need even more? Build your own." data-it="Qualunque cosa ti serva, c'è un'app, e uno Store con quelle della community. Ti serve altro? Creala tu.">Whatever you need to do, there is an app for it, and a Store with community-made ones. Need even more? Build your own.</p>
+  <section id="settings">
+    <div class="copy">
+      <h2 data-en="Every setting in one app." data-it="Ogni impostazione in un'unica app.">Every setting in one app.</h2>
+      <p data-en="Wi-Fi, Bluetooth, wallpaper and style, accessibility, users and updates. The Updater installs new versions without leaving HyadeOS." data-it="Wi-Fi, Bluetooth, sfondo e stile, accessibilità, utenti e aggiornamenti. L'Updater installa le nuove versioni senza uscire da HyadeOS.">Wi-Fi, Bluetooth, wallpaper and style, accessibility, users and updates. The Updater installs new versions without leaving HyadeOS.</p>
+      <div class="gallery"><img src="shot-settings.webp" alt="HyadeOS Settings with Wi-Fi, Bluetooth and Updater in the sidebar" loading="lazy"></div>
+    </div>
+  </section>
+  <section id="store">
+    <div class="copy">
+      <h2 data-en="Apps from the Store." data-it="App dallo Store.">Apps from the Store.</h2>
+      <p data-en="Weather, ACode and HyadeCalc install from public GitHub repositories. Anyone can submit an app." data-it="Meteo, ACode e HyadeCalc si installano da repository pubblici su GitHub. Chiunque può proporre un'app.">Weather, ACode and HyadeCalc install from public GitHub repositories. Anyone can submit an app.</p>
+      <div class="gallery"><img src="shot-store.webp" alt="The HyadeOS Store listing Weather, ACode and HyadeCalc" loading="lazy"></div>
     </div>
   </section>
   <section id="develop">
-    <div class="box">
-      <div class="kicker" data-en="Developers" data-it="Sviluppatori">Developers</div>
-      <h2 data-en="Wait, did we hear <span class='accent'>develop?</span>" data-it="Aspetta, hai detto <span class='accent'>sviluppare?</span>">Wait, did we hear <span class="accent">develop?</span></h2>
+    <div class="copy">
+      <h2 data-en="Build your own." data-it="Creane una tua.">Build your own.</h2>
+      <p data-en="One terminal command installs an app from a folder in your home, for example <code>store add ~/Projects/myapp</code>. ACode is the built-in editor." data-it="Un comando nel terminale installa un'app da una cartella della tua home, ad esempio <code>store add ~/Projects/myapp</code>. ACode è l'editor integrato.">One terminal command installs an app from a folder in your home, for example <code>store add ~/Projects/myapp</code>. ACode is the built-in editor.</p>
       <div class="btns">
-        <a class="btn primary" href="../developers/index.html" data-en="Learn more" data-it="Scopri di più">Learn more</a>
-        <a class="btn" href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione">Docs</a>
+        <a class="btn primary" href="../developers/index.html" data-en="For developers" data-it="Per sviluppatori">For developers</a>
       </div>
     </div>
   </section>
   <section id="switch">
-    <div class="box">
-      <div class="kicker" data-en="Get it" data-it="Provalo">Get it</div>
-      <h1 data-en="Ready to make the <span class='accent'>switch?</span>" data-it="Pronto al <span class='accent'>cambio?</span>">Ready to make the <span class="accent">switch?</span></h1>
+    <div class="copy">
+      <h1 data-en="Try HyadeOS." data-it="Prova HyadeOS.">Try HyadeOS.</h1>
+      <p data-en="It is free. Questions and ideas go to our Discord." data-it="È gratuito. Domande e idee si portano sul nostro Discord.">It is free. Questions and ideas go to our Discord.</p>
       <div class="btns">
-        <a class="btn primary" href="../get/index.html" data-en="Get HyadeOS" data-it="Scarica HyadeOS">Get HyadeOS</a>
-        <a class="btn" href="https://discord.gg/QxjDUeQGMu" rel="noopener" data-en="Work with us" data-it="Lavora con noi">Work with us</a>
+        <a class="btn primary" href="../get/index.html" data-en="Download" data-it="Scarica">Download</a>
+        <a class="btn" href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
         <a class="btn" href="https://github.com/HyadeOS/" rel="noopener">GitHub</a>
       </div>
     </div>
   </section>
 </main>
 <script>
-  // Language: follows the browser, can be switched; the choice is remembered.
+  // Language follows the browser and can be switched; the choice is remembered.
   (function () {
     var lang = 'en';
     try { lang = localStorage.getItem('hyadeosSiteLang') || (/^it/i.test(navigator.language) ? 'it' : 'en'); } catch (e) {}
@@ -121,72 +133,170 @@
   })();
 </script>
 <script type="module">
-  // The hyperspace tunnel. Scroll moves the camera down a tube whose walls are screens of HyadeOS.
-  // It stays out of the way: no WebGL, reduced motion, or a slow computer switch it off or down,
-  // and every word on the page is normal HTML.
+  // Scrolling moves the camera down a tube. Each stretch of the tube is lined with one screen of
+  // HyadeOS (desktop, Settings, Store, terminal), and each screen carries labels that say what
+  // you are looking at. Reduced motion, no WebGL and slow computers get a calmer page.
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still) { document.body.classList.add('still'); }
+  if (still) document.body.classList.add('still');
   let THREE;
   try { THREE = await import('./three.module.min.js'); } catch (e) { root.classList.add('no-gl'); }
   const canvas = document.getElementById('tunnel');
   let renderer = null;
   if (THREE && !still) {
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); }
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
     catch (e) { root.classList.add('no-gl'); }
   }
   if (renderer) {
-    const small = innerWidth < 700;
-    const SHOTS = ['shot-desktop.webp', 'shot-settings.webp', 'shot-store.webp'];
-    const RADIUS = 5.2, SIDES = small ? 8 : 12, RINGS = small ? 26 : 40, GAP = 2.6;
-    const panelW = (2 * Math.PI * RADIUS / SIDES) * 0.88, panelH = panelW * 0.58;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x05070d);
-    scene.fog = new THREE.Fog(0x05070d, 14, RINGS * GAP * 0.75);
-    const camera = new THREE.PerspectiveCamera(70, 1, 0.1, RINGS * GAP + 20);
-    const loader = new THREE.TextureLoader();
-    const geometry = new THREE.PlaneGeometry(panelW, panelH);
-    const per = Math.ceil(SIDES * RINGS / SHOTS.length);
-    const meshes = SHOTS.map((src) => {
-      const map = loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; });
-      map.colorSpace = THREE.SRGBColorSpace;
-      const material = new THREE.MeshBasicMaterial({ map, fog: true, side: THREE.DoubleSide });
-      const mesh = new THREE.InstancedMesh(geometry, material, per);
-      mesh.count = 0; mesh.frustumCulled = false; scene.add(mesh); return mesh;
-    });
-    const m = new THREE.Object3D();
-    let n = 0;
-    for (let r = 0; r < RINGS; r++) {
-      for (let s = 0; s < SIDES; s++) {
-        const a = (s / SIDES) * Math.PI * 2 + r * 0.33;
-        const mesh = meshes[(r * 3 + s) % meshes.length];
-        m.position.set(Math.cos(a) * RADIUS, Math.sin(a) * RADIUS, -r * GAP - 6);
-        m.up.set(-Math.sin(a), Math.cos(a), 0);   // along the ring, so the lookAt is never degenerate
-        m.lookAt(0, 0, m.position.z);              // the picture faces the axis of the tube
-        m.updateMatrix();
-        mesh.setMatrixAt(mesh.count++, m.matrix);
-        n++;
+    const MIST = 0xe8e2f7;
+    const small = innerWidth < 800;
+    const CW = 960, CH = 580, BAR = 40;               // card canvas, title bar height
+    const SX = CW / 1280;                              // screenshot (1280x720) to card scale
+    const L = () => document.documentElement.lang === 'it' ? 'it' : 'en';
+
+    // What each screen shows. x, y are in screenshot pixels (1280x720); the label says what is there.
+    const CARDS = {
+      desktop: { title: { en: 'Desktop', it: 'Desktop' }, img: 'shot-desktop.webp', pins: [
+        { x: 640, y: 694, up: 150, en: 'Dock: your apps', it: 'Dock: le tue app' },
+        { x: 118, y: 694, up: 230, en: 'Search from the taskbar', it: 'Cerca dalla barra' },
+        { x: 1120, y: 694, up: 150, en: 'Control panel: Wi-Fi, volume, brightness', it: 'Pannello di controllo: Wi-Fi, volume, luminosità', right: true } ] },
+      settings: { title: { en: 'Settings', it: 'Impostazioni' }, img: 'shot-settings.webp', pins: [
+        { x: 34, y: 152, dx: 190, en: 'Wi-Fi and Bluetooth', it: 'Wi-Fi e Bluetooth' },
+        { x: 34, y: 440, dx: 190, en: 'Wallpaper and style', it: 'Sfondo e stile' },
+        { x: 34, y: 610, dx: 190, en: 'Updater: new versions', it: 'Updater: nuove versioni' } ] },
+      store: { title: { en: 'Store', it: 'Store' }, img: 'shot-store.webp', pins: [
+        { x: 664, y: 190, dx: -40, dy: 110, en: 'Get: install from GitHub', it: 'Get: installa da GitHub', right: true },
+        { x: 100, y: 254, dx: 230, dy: 90, en: 'Submit an app of your own', it: 'Proponi una tua app' },
+        { x: 826, y: 262, dx: -60, dy: 130, en: 'ACode: the code editor', it: 'ACode: l\'editor di codice', right: true } ] },
+      terminal: { title: { en: 'Terminal', it: 'Terminale' }, img: null, pins: [
+        { x: 880, y: 150, dx: 0, dy: 160, en: 'One command installs an app', it: 'Un comando installa un\'app', right: true } ] }
+    };
+    const ORDER = ['desktop', 'settings', 'store', 'terminal'];
+    const images = {};
+    ORDER.forEach((k) => { const src = CARDS[k].img; if (src) { const im = new Image(); im.src = src; images[k] = im; } });
+
+    function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+    function pill(c, text, px, py, anchorRight) {
+      c.font = '700 25px "Bricolage Grotesque", system-ui, sans-serif';
+      const w = c.measureText(text).width + 42, h = 46;
+      const x = anchorRight ? px - w : px, y = py - h / 2;
+      c.save(); c.shadowColor = 'rgba(27,16,51,.35)'; c.shadowBlur = 14; c.shadowOffsetY = 4;
+      c.fillStyle = '#fff'; roundRect(c, x, y, w, h, 14); c.fill(); c.restore();
+      c.fillStyle = '#ff552b'; c.beginPath(); c.arc(x + 20, py, 6, 0, 7); c.fill();
+      c.fillStyle = '#1b1033'; c.textBaseline = 'middle'; c.fillText(text, x + 34, py + 1);
+    }
+
+    function drawTerminal(c, t) {
+      c.fillStyle = '#12091f'; c.fillRect(0, BAR, CW, CH - BAR);
+      c.font = '500 30px ui-monospace, Menlo, Consolas, monospace'; c.textBaseline = 'top';
+      const lines = [
+        ['$ ', 'store add ~/Projects/myapp'],
+        ['', 'Installed myapp from your home folder'],
+        ['$ ', 'store list'],
+        ['', 'Weather   ACode   HyadeCalc   myapp']
+      ];
+      const cycle = 9, k = (t % cycle) / cycle, total = lines.reduce((n, l) => n + l[0].length + l[1].length, 0);
+      let left = Math.min(total, Math.floor(k * 1.5 * total)), y = BAR + 36;
+      for (const [prompt, text] of lines) {
+        const shown = Math.max(0, Math.min(prompt.length + text.length, left)); left -= prompt.length + text.length;
+        const p = prompt.slice(0, shown), s = text.slice(0, Math.max(0, shown - prompt.length));
+        c.fillStyle = '#ff7a4d'; c.fillText(p, 40, y);
+        c.fillStyle = prompt ? '#f3eefb' : '#9fe3b4'; c.fillText(s, 40 + c.measureText(p).width, y);
+        y += 54; if (shown < prompt.length + text.length) { if (Math.floor(t * 2) % 2 === 0) { c.fillStyle = '#f3eefb'; c.fillRect(40 + c.measureText(p + s).width + 2, y - 54, 16, 32); } break; }
       }
     }
-    meshes.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
-    // Stars along the tube.
-    const starCount = small ? 500 : 1400, pos = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      const a = Math.random() * Math.PI * 2, rad = 1 + Math.random() * (RADIUS - 1.4);
-      pos[i * 3] = Math.cos(a) * rad; pos[i * 3 + 1] = Math.sin(a) * rad; pos[i * 3 + 2] = -Math.random() * RINGS * GAP;
-    }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const dot = document.createElement('canvas'); dot.width = dot.height = 32;
-    const dc = dot.getContext('2d'), grad = dc.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
-    dc.fillStyle = grad; dc.fillRect(0, 0, 32, 32);
-    scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbcd4ff, size: 0.07, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, opacity: 0.9, fog: true })));
 
-    function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+    function drawCard(key, c, t, animate) {
+      const card = CARDS[key], lang = L();
+      c.clearRect(0, 0, CW, CH);
+      c.save(); roundRect(c, 0, 0, CW, CH, 26); c.clip();
+      c.fillStyle = '#1b1033'; c.fillRect(0, 0, CW, CH);
+      // title bar
+      c.fillStyle = '#2a1d47'; c.fillRect(0, 0, CW, BAR);
+      ['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(24 + i * 22, BAR / 2, 6, 0, 7); c.fill(); });
+      c.fillStyle = '#e9e2fb'; c.font = '600 20px "Bricolage Grotesque", system-ui, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
+      c.fillText(card.title[lang], CW / 2, BAR / 2 + 1); c.textAlign = 'left';
+      if (key === 'terminal') drawTerminal(c, t);
+      else if (images[key] && images[key].complete && images[key].naturalWidth) c.drawImage(images[key], 0, BAR, CW, CH - BAR);
+      c.restore();
+      // labels with a pulse on the thing they name
+      const pins = card.pins;
+      pins.forEach((pin, i) => {
+        const tx = pin.x * SX, ty = BAR + pin.y * SX;
+        const phase = animate ? (t * 0.9 + i * 0.33) % 1 : 0.3;
+        c.strokeStyle = 'rgba(255,85,43,' + (0.85 * (1 - phase)).toFixed(2) + ')'; c.lineWidth = 4;
+        c.beginPath(); c.arc(tx, ty, 10 + phase * 28, 0, 7); c.stroke();
+        c.fillStyle = '#ff552b'; c.beginPath(); c.arc(tx, ty, 8, 0, 7); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(tx, ty, 8, 0, 7); c.stroke();
+        const lx = pin.right ? tx + (pin.dx || 0) : tx + (pin.dx != null ? pin.dx : 28), ly = ty - (pin.up != null ? pin.up * SX : 0) + (pin.dy || 0) * SX;
+        c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; c.beginPath(); c.moveTo(tx, ty); c.lineTo(pin.right ? lx - 8 : lx - 4, ly); c.stroke();
+        pill(c, pin[lang], pin.right ? lx + 20 : lx, ly, !!pin.right);
+      });
+      // a cursor that visits the labels and clicks
+      if (animate) {
+        const n = pins.length, step = 2.2, ph = (t / step) % n, i = Math.floor(ph), f = ph - i, e = f < 0.6 ? f / 0.6 : 1;
+        const a = pins[i], b = pins[(i + 1) % n], ease = e * e * (3 - 2 * e);
+        const cx = (a.x + (b.x - a.x) * ease) * SX, cy = BAR + (a.y + (b.y - a.y) * ease) * SX;
+        if (f > 0.7) { c.strokeStyle = 'rgba(255,255,255,' + (1 - (f - 0.7) / 0.3).toFixed(2) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(b.x * SX, BAR + b.y * SX, 10 + (f - 0.7) * 90, 0, 7); c.stroke(); }
+        c.save(); c.translate(cx, cy); c.fillStyle = '#fff'; c.strokeStyle = '#1b1033'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 30); c.lineTo(8, 23); c.lineTo(14, 36); c.lineTo(20, 33); c.lineTo(14, 21); c.lineTo(24, 21); c.closePath(); c.fill(); c.stroke(); c.restore();
+      }
+      // brand edge
+      const g = c.createLinearGradient(0, 0, CW, CH); g.addColorStop(0, '#ff552b'); g.addColorStop(1, '#bf00ff');
+      c.strokeStyle = g; c.lineWidth = 6; roundRect(c, 3, 3, CW - 6, CH - 6, 24); c.stroke();
+    }
+
+    // ---- scene ----
+    const RADIUS = small ? 3.6 : 4.4, SIDES = small ? 6 : 9, RINGS = 48, GAP = 2.7;
+    const panelW = (2 * Math.PI * RADIUS / SIDES) * 0.9, panelH = panelW * CH / CW;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.setClearColor(MIST);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(MIST, 10, RINGS * GAP * 0.55);
+    const camera = new THREE.PerspectiveCamera(68, 1, 0.1, RINGS * GAP + 20);
+    const geometry = new THREE.PlaneGeometry(panelW, panelH);
+    const textures = {}, canvases = {}, ctxs = {};
+    const meshes = {};
+    ORDER.forEach((k) => {
+      const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+      canvases[k] = cv; ctxs[k] = cv.getContext('2d');
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+      textures[k] = tex;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: true, side: THREE.DoubleSide });
+      const mesh = new THREE.InstancedMesh(geometry, mat, RINGS * SIDES); mesh.count = 0; mesh.frustumCulled = false; scene.add(mesh); meshes[k] = mesh;
+    });
+    // The tube is lined in stretches: the first and last rings mix all four screens, the rest follow the sections.
+    const typeOf = (r, s) => (r < 6 || r >= 38) ? ORDER[(r + s) % 4] : ORDER[Math.min(3, Math.floor((r + 2) / 8) - 1)];
+    const m = new THREE.Object3D();
+    for (let r = 0; r < RINGS; r++) {
+      for (let s = 0; s < SIDES; s++) {
+        const a = (s / SIDES) * Math.PI * 2 + r * 0.27;
+        const mesh = meshes[typeOf(r, s)];
+        m.position.set(Math.cos(a) * RADIUS, Math.sin(a) * RADIUS, -r * GAP - 5);
+        m.up.set(-Math.sin(a), Math.cos(a), 0);
+        m.lookAt(0, 0, m.position.z);
+        m.updateMatrix();
+        mesh.setMatrixAt(mesh.count++, m.matrix);
+      }
+    }
+    Object.values(meshes).forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
+    let lastLang = L();
+    function paint(t, animate) { ORDER.forEach((k) => { drawCard(k, ctxs[k], t, animate); textures[k].needsUpdate = true; }); }
+    paint(0, true);
+    // images load after the first paint
+    Object.values(images).forEach((im) => { im.onload = () => paint(performance.now() / 1000, true); });
+
+    function resize() {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight;
+      // On wide screens the tube opens to the right, next to the text.
+      if (innerWidth >= 900) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.18, 0, innerWidth, innerHeight); else camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+    }
     addEventListener('resize', resize); resize();
     let target = 0, current = 0, px = 0, py = 0, tx = 0, ty = 0;
-    const length = (RINGS - 4) * GAP;
+    const length = 44 * GAP;
     function onScroll() {
       const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       target = Math.min(1, Math.max(0, scrollY / max));
@@ -194,9 +304,8 @@
     }
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
     addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); }, { passive: true });
-    // Slow computers: drop resolution first, then the far rings' fog distance.
-    let slowFrames = 0, frames = 0, last = performance.now(), level = 0, started = performance.now();
-    let running = true;
+    // Slow computers: first lower the resolution, then stop animating the screens.
+    let slowFrames = 0, frames = 0, last = performance.now(), level = 0, started = last, paintAt = 0, running = true;
     document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { last = performance.now(); loop(); } });
     function loop() {
       if (!running) return;
@@ -204,20 +313,18 @@
       if (now - started > 1500 && level < 2) {
         frames++; if (dt > 34) slowFrames++;
         if (frames >= 60) {
-          if (slowFrames / frames > 0.4) {
-            level++;
-            if (level === 1) renderer.setPixelRatio(1);
-            if (level === 2) { renderer.setPixelRatio(0.75); scene.fog.far = RINGS * GAP * 0.35; }
-            resize();
-          }
+          if (slowFrames / frames > 0.4) { level++; renderer.setPixelRatio(level === 1 ? 1 : 0.75); resize(); }
           frames = 0; slowFrames = 0;
         }
       }
+      // The screens move at about 10 pictures a second; at level 2 they hold still.
+      if (level < 2 && now - paintAt > 100) { paintAt = now; paint(now / 1000, true); }
+      else if (L() !== lastLang) { lastLang = L(); paint(now / 1000, level < 2); }
       current += (target - current) * Math.min(1, dt / 160);
       px += (tx - px) * 0.05; py += (ty - py) * 0.05;
-      camera.position.set(px * 1.2, -py * 1.2, -current * length);
-      camera.rotation.z = current * Math.PI * 1.5;
-      camera.lookAt(px * 0.6, -py * 0.6, -current * length - 8);
+      camera.position.set(px * 0.9, -py * 0.9, -current * length);
+      camera.rotation.z = current * Math.PI * 0.8;
+      camera.lookAt(px * 0.5, -py * 0.5, -current * length - 8);
       renderer.render(scene, camera);
       requestAnimationFrame(loop);
     }
