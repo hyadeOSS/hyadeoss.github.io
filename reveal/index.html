@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyadeOS: a desktop that runs inside the system you already have</title>
+<meta name="description" content="HyadeOS is a free, open-source desktop that runs on Windows, macOS and Linux as a separate space. See its dock, settings, Store and terminal.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07050f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HyadeOS: a desktop that runs inside the system you already have">
+<meta property="og:description" content="Free and open source. Runs on Windows, macOS and Linux as a separate space.">
+<meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --bg:#07050f; --panel:#0e0a1c; --ink:#f4f1fb; --soft:#c9c3dc; --line:#3a3159; --pink:#ff007f; --cyan:#00d4ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { overflow-x:clip; background:var(--bg); scroll-behavior:smooth; color-scheme:dark; }
+  #sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  body { font-family:'Bricolage Grotesque',system-ui,sans-serif; color:var(--ink); background:var(--bg); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+  header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px clamp(20px,4vw,56px); background:var(--bg); }
+  .logo { position:relative; display:block; height:30px; overflow:hidden; }
+  .logo img { height:30px; width:auto; display:block; }
+  .nav { display:flex; align-items:center; gap:clamp(10px,2vw,22px); }
+  .nav a { color:var(--ink); text-decoration:none; font-weight:600; font-size:1rem; padding:10px 4px; }
+  .nav a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .nav a.dl { background:var(--ink); color:var(--bg); border-radius:10px; padding:10px 16px; }
+  .nav a.dl:hover { text-decoration:none; transform:translateY(-1px); }
+  .lang { min-height:40px; min-width:44px; background:none; color:var(--ink); border:1.5px solid var(--ink); border-radius:10px; padding:6px 12px; font:600 .9rem 'Bricolage Grotesque',system-ui,sans-serif; cursor:pointer; }
+  .lang:hover { background:#fff; color:var(--bg); }
+  main, footer { position:relative; z-index:2; }
+  section { position:relative; overflow-x:clip; min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(28px,5vw,72px); align-items:center; padding:110px clamp(20px,4vw,56px) 80px; max-width:1500px; margin:0 auto; }
+  section.flip { grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
+  section.flip .copy { order:2; }
+  h1,h2 { font-weight:800; letter-spacing:-.025em; line-height:1.03; }
+  h1 { font-size:clamp(2.5rem,5.2vw,4.4rem); }
+  h2 { font-size:clamp(2.1rem,4.2vw,3.4rem); }
+  p { margin-top:20px; font-weight:500; font-size:clamp(1.05rem,1.5vw,1.22rem); line-height:1.55; color:var(--soft); max-width:44ch; }
+  code, .term { font-variant-numeric:slashed-zero; font-feature-settings:'zero' 1; }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em; background:rgba(255,255,255,.14); padding:2px 7px; border-radius:6px; color:#fff; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:30px; }
+  .btn { white-space:nowrap; display:inline-block; padding:13px 22px; border-radius:12px; text-decoration:none; font-weight:600; color:var(--ink); border:1.5px solid var(--ink); transition:transform .15s; }
+  .btn.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .btn:not(.primary):hover { background:rgba(255,255,255,.1); }
+  .btn:hover { transform:translateY(-2px); }
+  ::selection { background:#f4f1fb; color:#07050f; }
+  :focus-visible { outline:3px solid var(--cyan); outline-offset:3px; }
+
+  /* kinetic title: words rise in one after another, on load */
+  .kin .w { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; }
+  .kin .w > span { display:inline-block; transform:translateY(105%); animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i) * 70ms + 150ms); }
+  @keyframes rise { to { transform:none; } }
+
+  /* the three stars of the brand, drifting in from apart */
+  .glyph { position:absolute; z-index:-1; width:min(34vmin,320px); aspect-ratio:459/449; right:1%; top:9%; opacity:.9; pointer-events:none; }
+  .glyph svg { width:100%; height:100%; overflow:visible; }
+  .glyph path { fill:#fff; transform-box:fill-box; transform-origin:center; animation:gather 2.2s cubic-bezier(.2,.8,.2,1) both, bob 7s 2.2s ease-in-out infinite; }
+  .glyph path:nth-child(1) { --dx:-60%; --dy:-40%; } .glyph path:nth-child(2) { --dx:-40%; --dy:80%; animation-delay:.15s,2.2s; } .glyph path:nth-child(3) { --dx:70%; --dy:-30%; animation-delay:.3s,2.2s; }
+  @keyframes gather { from { transform:translate(var(--dx),var(--dy)) scale(.2) rotate(120deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes bob { 50% { transform:translateY(-3%) rotate(4deg); } }
+  .glyph.big { right:8%; top:18%; width:min(44vmin,420px); }
+  /* the frame that a mask uncovers */
+  .frame { --p:0; position:relative; aspect-ratio:16/9; border-radius:22px; container-type:inline-size; background:#0b0618; padding:3px; }
+  .frame::before { content:""; position:absolute; inset:0; border-radius:22px; background:var(--line); }
+  .frame .inner { position:absolute; inset:3px; border-radius:19px; overflow:hidden; background:#0b0618; }
+  .frame img { position:absolute; left:0; width:100%; height:100%; top:0; object-fit:cover; transform:translateY(var(--py,0px)) scale(1.012); will-change:transform; }
+  .frame[data-mask="inset"]  { clip-path:inset(calc((1 - var(--p)) * 46%) calc((1 - var(--p)) * 46%) round 22px); }
+  .frame[data-mask="curtain"]{ clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0 round 22px); }
+  .frame[data-mask="circle"] { clip-path:circle(calc(var(--p) * 78%) at 50% 50%); }
+  .frame[data-mask="corner"] { clip-path:circle(calc(var(--p) * 140%) at 100% 100%); }
+  .frame[data-mask="rise"]   { clip-path:inset(calc((1 - var(--p)) * 100%) 0 0 0 round 22px); }
+  .hero .frame { animation:open 1.3s .4s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes open { from { --p:0; clip-path:circle(0% at 50% 50%); } to { clip-path:circle(78% at 50% 50%); } }
+
+  /* labels: the line draws, then the label pops in */
+  .pins { position:absolute; inset:3px; pointer-events:none; }
+  .pins svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .pins path { fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .6s ease-out; transition-delay:calc(var(--k) * 160ms); }
+  .pins .dot { position:absolute; width:2.1cqw; height:2.1cqw; min-width:10px; min-height:10px; border-radius:50%; background:var(--pink); border:2px solid #fff;  transform:translate(-50%,-50%) scale(0); transition:transform .3s; transition-delay:calc(var(--k) * 160ms); }
+  .pins .tag { position:absolute; transform:translate(-50%,-50%) scale(.4); opacity:0; background:#fff; color:#120a25; font-weight:700; font-size:max(12px,1.9cqw); padding:.45em .8em; border-radius:.7em; white-space:nowrap; box-shadow:0 4px 14px rgba(27,16,51,.35); transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .25s; transition-delay:calc(var(--k) * 160ms + 450ms); }
+  .frame.on .pins path { stroke-dashoffset:0; }
+  .frame.on .pins .dot { transform:translate(-50%,-50%) scale(1); }
+  .frame.on .pins .tag { transform:translate(-50%,-50%) scale(1); opacity:1; }
+
+  .wip { display:inline-block; margin-top:16px; padding:6px 12px; border:1.5px solid var(--soft); border-radius:8px; font-weight:600; font-size:.95rem; color:var(--ink); }
+  .wins { position:absolute; inset:0; opacity:0; animation:winsin .6s 1.5s ease-out forwards; }
+  @keyframes winsin { to { opacity:1; } }
+  .win { position:absolute; border-radius:1.4cqw; overflow:hidden; background:var(--panel); box-shadow:0 1.6cqw 4cqw rgba(8,4,22,.6); transform:translateY(3cqw); animation:winin .7s cubic-bezier(.2,.8,.2,1) forwards; }
+  .win .tb { height:3.2cqw; background:#2a1d47; display:flex; align-items:center; gap:.7cqw; padding-left:1.2cqw; }
+  .win .tb i { width:.9cqw; height:.9cqw; border-radius:50%; min-width:5px; min-height:5px; }
+  .win img { position:static; display:block; width:100%; height:auto; transform:none; }
+  .win.a { left:6%; top:9%; width:50%; animation-delay:1.5s; }
+  .win.b { right:5%; top:26%; width:46%; animation-delay:1.8s; }
+  @keyframes winin { to { transform:none; } }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  footer { max-width:1500px; margin:0 auto; padding:30px clamp(20px,4vw,56px) 44px; display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center; justify-content:space-between; color:var(--soft); font-weight:500; font-size:1rem; border-top:1.5px solid var(--line); }
+  footer nav { display:flex; gap:22px; flex-wrap:wrap; }
+  footer a { color:var(--ink); text-decoration:none; font-weight:600; padding:8px 0; }
+  footer a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .term { position:absolute; inset:0; padding:5cqw 4cqw; background:#12091f; color:#f3eefb; font:500 max(13px,2.6cqw)/1.7 ui-monospace,Menlo,Consolas,monospace; }
+  .term .bar { position:absolute; left:0; right:0; top:0; height:7cqw; background:#2a1d47; display:flex; gap:1.2cqw; align-items:center; padding-left:2cqw; }
+  .term .bar i { width:1.4cqw; height:1.4cqw; border-radius:50%; min-width:8px; min-height:8px; }
+  .term pre { margin-top:5cqw; font:inherit; white-space:pre-wrap; }
+  .term .pr { color:#ff7a4d; } .term .ok { color:#9fe3b4; }
+  .term .cur { display:inline-block; width:.6em; height:1.1em; background:#f3eefb; vertical-align:-.15em; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .last { text-align:left; }
+  @media (max-width:640px) { .nav a:not(.dl) { display:none; } }
+  @media (max-width:860px) {
+    section, section.flip { grid-template-columns:minmax(0,1fr); min-height:0; padding-top:96px; gap:28px; }
+    section.flip .copy { order:0; }
+    .hero { padding-top:96px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .logo::after { display:none; }
+    .glyph path { animation:none; }
+    .kin .w > span { animation:none; transform:none; }
+    .frame { clip-path:none !important; animation:none !important; }
+    .frame img { transform:none; }
+    .wins { animation:none; opacity:1; } .win { animation:none; transform:none; }
+    .pins path { stroke-dashoffset:0; transition:none; } .pins .dot, .pins .tag { transition:none; transform:translate(-50%,-50%) scale(1); opacity:1; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="../index.html" aria-label="HyadeOS"><img src="hyadeos-logo.svg" alt="HyadeOS"></a>
+  <nav class="nav">
+    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
+    <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+    <a class="dl" href="../get/index.html" data-en="Download" data-it="Scarica"></a>
+    <button class="lang" id="lang" type="button" aria-label="Language">IT</button>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+<div class="glyph" aria-hidden="true"><svg viewBox="0 0 459 449" id="G1"></svg></div>
+    <div class="copy">
+      <h1 class="kin" id="h1" data-en="A desktop that runs inside the system you already have." data-it="Un desktop che gira dentro il sistema che hai già."></h1>
+      <p data-en="HyadeOS is free and open source. It runs on Windows, macOS and Linux as a separate space: its files, browser and messages stay apart from the system underneath." data-it="HyadeOS è libero e open source. Gira su Windows, macOS e Linux come uno spazio separato: i suoi file, il browser e i messaggi restano distinti dal sistema che c'è sotto."></p>
+      <div class="btns">
+        <a class="btn primary" href="../get/index.html" data-en="Download" data-it="Scarica"></a>
+        <a class="btn" href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Read the docs" data-it="Leggi la documentazione"></a>
+      </div>
+    </div>
+    <div class="frame" data-mask="circle" data-img="shot-desktop.webp" data-alt-en="The HyadeOS desktop" data-alt-it="Il desktop di HyadeOS" data-hero="1" data-wins="1"></div>
+  </section>
+
+  <section>
+    <div class="copy">
+      <h2 data-en="Dock, search and control panel." data-it="Dock, ricerca e pannello di controllo."></h2>
+      <p data-en="Pin your apps to the dock, search from the taskbar, and open the control panel to change Wi-Fi, volume and brightness." data-it="Fissa le app nel dock, cerca dalla barra e apri il pannello di controllo per cambiare Wi-Fi, volume e luminosità."></p>
+    </div>
+    <div class="frame" data-mask="inset" data-img="shot-desktop.webp" data-alt-en="Desktop with dock and taskbar" data-alt-it="Desktop con dock e barra"
+      data-pins='[{"x":640,"y":694,"lx":640,"ly":585,"en":"Dock: your apps","it":"Dock: le tue app"},{"x":118,"y":694,"lx":215,"ly":625,"en":"Search from the taskbar","it":"Cerca dalla barra"},{"x":1120,"y":694,"lx":1010,"ly":520,"en":"Wi-Fi, volume, brightness","it":"Wi-Fi, volume, luminosità"}]'></div>
+  </section>
+
+  <section class="flip">
+    <div class="copy">
+      <h2 data-en="Every setting in one app." data-it="Ogni impostazione in un'unica app."></h2>
+      <p data-en="Wi-Fi, Bluetooth, wallpaper and style, accessibility, users and updates. The Updater installs new versions without leaving HyadeOS." data-it="Wi-Fi, Bluetooth, sfondo e stile, accessibilità, utenti e aggiornamenti. L'Updater installa le nuove versioni senza uscire da HyadeOS."></p>
+    </div>
+    <div class="frame" data-mask="curtain" data-img="shot-settings.webp" data-alt-en="HyadeOS Settings" data-alt-it="Impostazioni di HyadeOS"
+      data-pins='[{"x":34,"y":152,"lx":330,"ly":152,"en":"Wi-Fi and Bluetooth","it":"Wi-Fi e Bluetooth"},{"x":34,"y":440,"lx":330,"ly":440,"en":"Wallpaper and style","it":"Sfondo e stile"},{"x":34,"y":610,"lx":330,"ly":610,"en":"Updater: new versions","it":"Updater: nuove versioni"}]'></div>
+  </section>
+
+  <section>
+    <div class="copy">
+      <h2 data-en="Apps from the Store." data-it="App dallo Store."></h2>
+      <p data-en="Weather, ACode and HyadeCalc install from public GitHub repositories. Anyone can submit an app." data-it="Meteo, ACode e HyadeCalc si installano da repository pubblici su GitHub. Chiunque può proporre un'app."></p>
+    </div>
+    <div class="frame" data-mask="curtain" data-img="shot-store.webp" data-alt-en="The HyadeOS Store" data-alt-it="Lo Store di HyadeOS"
+      data-pins='[{"x":664,"y":190,"lx":930,"ly":95,"en":"Get: install from GitHub","it":"Get: installa da GitHub"},{"x":100,"y":254,"lx":330,"ly":345,"en":"Submit an app of your own","it":"Proponi una tua app"},{"x":826,"y":262,"lx":1010,"ly":380,"en":"ACode: the code editor","it":"ACode: l’editor di codice"}]'></div>
+  </section>
+
+  <section>
+    <div class="copy">
+      <h2 data-en="On FreeBSD, the whole screen." data-it="Su FreeBSD, tutto lo schermo."></h2>
+      <span class="wip" data-en="Work in progress" data-it="In sviluppo (WIP)"></span>
+      <p data-en="On a FreeBSD computer HyadeOS can start at boot and be the only thing on screen, like an appliance. It manages Wi-Fi, settings and updates itself. Not finished yet, but it works." data-it="Su un computer FreeBSD, HyadeOS può partire all'avvio ed essere l'unica cosa sullo schermo, come un elettrodomestico. Gestisce da sé Wi-Fi, impostazioni e aggiornamenti. Non è ancora finito, ma funziona."></p>
+    </div>
+    <div class="frame" data-mask="inset" data-term="2"></div>
+  </section>
+
+  <section class="flip">
+    <div class="copy">
+      <h2 data-en="Build your own." data-it="Creane una tua."></h2>
+      <p data-en="One terminal command installs an app from a folder in your home, for example <code>store add ~/Projects/myapp</code>. ACode is the built-in editor." data-it="Un comando nel terminale installa un'app da una cartella della tua home, ad esempio <code>store add ~/Projects/myapp</code>. ACode è l'editor integrato."></p>
+      <div class="btns"><a class="btn primary" href="../developers/index.html" data-en="For developers" data-it="Per sviluppatori"></a></div>
+    </div>
+    <div class="frame" data-mask="inset" data-term="1"></div>
+  </section>
+
+  <section class="last">
+<div class="glyph big" aria-hidden="true"><svg viewBox="0 0 459 449" id="G2"></svg></div>
+    <div class="copy">
+      <h2 data-en="Try HyadeOS." data-it="Prova HyadeOS."></h2>
+      <p data-en="It is free. Questions and ideas go to our Discord." data-it="È gratuito. Domande e idee si portano sul nostro Discord."></p>
+      <div class="btns">
+        <a class="btn primary" href="../get/index.html" data-en="Download" data-it="Scarica"></a>
+        <a class="btn" href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+        <a class="btn" href="https://github.com/HyadeOS/" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span data-en="HyadeOS is free and open source." data-it="HyadeOS è libero e open source."></span>
+  <nav>
+    <a href="../get/index.html" data-en="Download" data-it="Scarica"></a>
+    <a href="../developers/index.html" data-en="Developers" data-it="Sviluppatori"></a>
+    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
+    <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+    <a href="https://github.com/HyadeOS/" rel="noopener">GitHub</a>
+  </nav>
+</footer>
+<script>
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = 'en';
+  try { lang = localStorage.getItem('hyadeosSiteLang') || (/^it/i.test(navigator.language) ? 'it' : 'en'); } catch (e) {}
+
+  var STAR = '<path d="M72.9748 4.25183C75.5281 -1.41728 83.4575 -1.41728 86.0108 4.25183L106.728 50.2512C107.428 51.806 108.645 53.061 110.165 53.796L154.899 75.4297C160.347 78.0649 160.347 85.9423 154.899 88.5774L110.165 110.211C108.645 110.946 107.428 112.201 106.728 113.757L86.0108 159.756C83.4575 165.425 75.5281 165.425 72.9748 159.756L52.2574 113.757C51.5571 112.201 50.3404 110.946 48.8206 110.211L4.08662 88.5774C-1.36221 85.9423 -1.36221 78.0649 4.08662 75.4297L48.8206 53.796C50.3404 53.061 51.5571 51.806 52.2574 50.2512L72.9748 4.25183Z" /><path d="M98.1534 300.321C100.782 294.908 108.382 294.908 111.01 300.321L131.75 343.038C132.494 344.569 133.744 345.788 135.283 346.477L178.735 365.97C184.431 368.526 184.431 376.736 178.735 379.292L135.283 398.785C133.744 399.474 132.494 400.692 131.75 402.224L111.01 444.94C108.382 450.354 100.782 450.354 98.1534 444.94L77.4139 402.224C76.67 400.692 75.4196 399.474 73.8812 398.785L30.4288 379.292C24.7327 376.736 24.7328 368.526 30.4288 365.97L73.8812 346.477C75.4196 345.788 76.67 344.569 77.4139 343.038L98.1534 300.321Z" /><path d="M269.613 33.8688C275.108 21.4695 292.44 21.4695 297.935 33.8688L343.608 136.923C345.105 140.3 347.723 143.035 351.005 144.648L450.201 193.399C461.889 199.144 461.889 216.055 450.201 221.799L351.005 270.55C347.723 272.163 345.105 274.898 343.608 278.275L297.935 381.329C292.44 393.729 275.108 393.729 269.613 381.329L223.94 278.275C222.443 274.898 219.825 272.163 216.543 270.55L117.347 221.799C105.659 216.055 105.659 199.144 117.347 193.399L216.543 144.648C219.825 143.035 222.443 140.3 223.94 136.923L269.613 33.8688Z" />';
+  ['G1','G2'].forEach(function (id) { document.getElementById(id).innerHTML = STAR; });
+
+  // starfield: four-pointed sparkles that twinkle and drift with the scroll
+  (function () {
+    var cv = document.getElementById('sky'), c = cv.getContext('2d'), W = 0, H = 0, dpr = 1, stars = [], sy = 0, t0 = performance.now(), run = true;
+    function size() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); draw(performance.now()); }
+    var N = innerWidth < 700 ? 70 : 130;
+    for (var i = 0; i < N; i++) stars.push({ x: Math.random(), y: Math.random(), z: Math.random(), r: 1 + Math.random() * 3.2, ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.6, h: 0 });
+    function spark(x, y, r, a, hue) {
+      c.globalAlpha = a; c.fillStyle = hue ? 'hsl(' + hue + ',100%78%)' : '#fff';
+      c.beginPath(); c.moveTo(x, y - r * 2.6); c.quadraticCurveTo(x, y, x + r * 2.6, y); c.quadraticCurveTo(x, y, x, y + r * 2.6); c.quadraticCurveTo(x, y, x - r * 2.6, y); c.quadraticCurveTo(x, y, x, y - r * 2.6); c.fill();
+    }
+    var holes = [];
+    function measure() { holes = Array.prototype.slice.call(document.querySelectorAll('.copy')).map(function (e) { var r = e.getBoundingClientRect(); return [r.left - 28, r.top - 28, r.right + 28, r.bottom + 28]; }); }
+    function covered(x, y) { for (var i = 0; i < holes.length; i++) { var h = holes[i]; if (x > h[0] && x < h[2] && y > h[1] && y < h[3]) return true; } return false; }
+    function draw(now) {
+      c.clearRect(0, 0, W, H); measure(); var t = (now - t0) / 1000;
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i], depth = .25 + s.z * .75, y = ((s.y * H - sy * depth * .35) % H + H) % H;
+        var tw = reduce ? .8 : .45 + .55 * Math.abs(Math.sin(t * s.sp + s.ph));
+        if (covered(s.x * W, y)) continue;
+        spark(s.x * W, y, s.r * (.5 + depth * .6), tw * (.35 + depth * .65), s.h);
+      }
+      c.globalAlpha = 1;
+    }
+    function loop(now) { if (!run) return; draw(now); requestAnimationFrame(loop); }
+    addEventListener('scroll', function () { sy = scrollY; if (reduce) draw(performance.now()); }, { passive: true });
+    addEventListener('resize', size);
+    document.addEventListener('visibilitychange', function () { run = !document.hidden; if (run && !reduce) requestAnimationFrame(loop); });
+    size(); if (!reduce) requestAnimationFrame(loop);
+  })();
+
+  // build the frames: screenshot or terminal, plus labels
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.frame'));
+  var NS = 'http://www.w3.org/2000/svg';
+  frames.forEach(function (f) {
+    var inner = document.createElement('div'); inner.className = 'inner'; f.appendChild(inner);
+    if (f.dataset.img) {
+      var im = document.createElement('img'); im.src = f.dataset.img; im.alt = ''; im.setAttribute('data-alt-en', f.dataset.altEn); im.setAttribute('data-alt-it', f.dataset.altIt);
+      if (!f.dataset.hero) im.loading = 'lazy'; inner.appendChild(im);
+    }
+    if (f.dataset.term) {
+      inner.innerHTML = '<div class="term" aria-label="Terminal"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><pre></pre></div>';
+    }
+    if (f.dataset.wins) {
+      var chrome = '<div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>';
+      var w1 = document.createElement('div'); w1.className = 'win a'; w1.innerHTML = chrome + '<img src="shot-settings.webp" alt="" loading="eager">';
+      var w2 = document.createElement('div'); w2.className = 'win b'; w2.innerHTML = chrome + '<img src="shot-store.webp" alt="" loading="eager">';
+      var grp = document.createElement('div'); grp.className = 'wins'; grp.appendChild(w1); grp.appendChild(w2); inner.appendChild(grp);
+    }
+    if (f.dataset.pins) {
+      var pins = JSON.parse(f.dataset.pins), box = document.createElement('div'); box.className = 'pins';
+      var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1280 720'); svg.setAttribute('preserveAspectRatio', 'none'); box.appendChild(svg);
+      pins.forEach(function (p, k) {
+        var path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'M' + p.x + ' ' + p.y + ' L' + p.lx + ' ' + p.ly); path.setAttribute('pathLength', '1'); path.style.setProperty('--k', k); svg.appendChild(path);
+        var d = document.createElement('span'); d.className = 'dot'; d.style.cssText = 'left:' + (p.x / 12.8) + '%;top:' + (p.y / 7.2) + '%;--k:' + k; box.appendChild(d);
+        var t = document.createElement('span'); t.className = 'tag'; t.style.cssText = 'left:' + (p.lx / 12.8) + '%;top:' + (p.ly / 7.2) + '%;--k:' + k; t.setAttribute('data-en', p.en); t.setAttribute('data-it', p.it); box.appendChild(t);
+      });
+      box.setAttribute('aria-hidden', 'true');
+      var ul = document.createElement('ul'); ul.className = 'sr';
+      pins.forEach(function (p) { var li = document.createElement('li'); li.setAttribute('data-en', p.en); li.setAttribute('data-it', p.it); ul.appendChild(li); });
+      inner.appendChild(ul);
+      inner.appendChild(box);
+    }
+  });
+
+  // kinetic title: split into words
+  function splitTitle(h, text) {
+    h.innerHTML = '';
+    text.split(' ').forEach(function (w, i) {
+      var o = document.createElement('span'); o.className = 'w';
+      var s = document.createElement('span'); s.textContent = w; s.style.setProperty('--i', i); o.appendChild(s); h.appendChild(o); h.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  function apply() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-en]').forEach(function (el) {
+      if (el.id === 'h1') { splitTitle(el, el.getAttribute('data-' + lang)); return; }
+      el.innerHTML = el.getAttribute('data-' + lang);
+    });
+    document.querySelectorAll('img[data-alt-en]').forEach(function (i) { i.alt = i.getAttribute('data-alt-' + lang); });
+    document.getElementById('lang').textContent = lang === 'en' ? 'IT' : 'EN';
+    termReset();
+  }
+  document.getElementById('lang').addEventListener('click', function () {
+    lang = lang === 'en' ? 'it' : 'en';
+    try { localStorage.setItem('hyadeosSiteLang', lang); } catch (e) {}
+    apply();
+  });
+
+  // typewriter in the terminal frames
+  var SCRIPTS = {
+    '1': [['$ ', 'store add ~/Projects/myapp'], ['', 'Installed myapp from your home folder'], ['$ ', 'store list'], ['', 'Weather   ACode   HyadeCalc   myapp']],
+    '2': [['# ', 'sh freebsd/setup-kiosk.sh'], ['', 'HyadeOS will start at boot'], ['# ', 'reboot'], ['', 'HyadeOS is the only thing on screen']]
+  };
+  var terms = Array.prototype.slice.call(document.querySelectorAll('.frame[data-term]')).map(function (f) {
+    return { f: f, pre: f.querySelector('pre'), lines: SCRIPTS[f.dataset.term], timer: null, done: false };
+  });
+  function termRender(t, n) {
+    var out = '', left = n;
+    for (var i = 0; i < t.lines.length; i++) {
+      var pr = t.lines[i][0], tx = t.lines[i][1], len = pr.length + tx.length, show = Math.max(0, Math.min(len, left)); left -= len;
+      if (show === 0) break;
+      var a = pr.slice(0, show), b = tx.slice(0, Math.max(0, show - pr.length));
+      out += '<span class="pr">' + a + '</span><span class="' + (pr ? '' : 'ok') + '">' + b.replace(/</g, '&lt;') + '</span>';
+      if (show < len) { out += '<span class="cur"></span>'; break; }
+      out += '\n';
+    }
+    t.pre.innerHTML = out;
+  }
+  function termStart(t) {
+    if (t.done) return; t.done = true; var n = 0;
+    t.timer = setInterval(function () { n++; termRender(t, n); if (n > 200) clearInterval(t.timer); }, 55);
+  }
+  function termReset() { terms.forEach(function (t) { clearInterval(t.timer); t.done = false; if (reduce) { termRender(t, 999); t.done = true; } else { termRender(t, 0); if (t.f.classList.contains('on')) termStart(t); } }); }
+
+  // scroll drives each mask (--p), the parallax and the labels
+  var vh = innerHeight, ticking = false;
+  function update() {
+    ticking = false; vh = innerHeight;
+    frames.forEach(function (f) {
+      if (f.dataset.hero) { f.classList.add('on'); return; }
+      var r = f.getBoundingClientRect(), p = Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.5)));
+      p = p * p * (3 - 2 * p);
+      f.style.setProperty('--p', reduce ? 1 : p.toFixed(3));
+      var img = f.querySelector('img');
+      if (img && !reduce) { var mid = (r.top + r.height / 2 - vh / 2) / vh; img.style.setProperty('--py', (mid * -6).toFixed(1) + 'px'); }
+      if (p > 0.97 || reduce) { f.classList.add('on'); terms.forEach(function (t) { if (t.f === f) { if (!reduce) termStart(t); } }); }
+      else if (p < 0.05) terms.forEach(function (t) { if (t.f === f && t.done) { clearInterval(t.timer); t.done = false; termRender(t, 0); t.f.classList.remove('on'); } });
+    });
+    if (reduce) terms.forEach(function (t) { termRender(t, 999); });
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  apply(); update();
+  setTimeout(function () { var h = frames[0]; h.classList.add('on'); }, 1700);
+})();
+</script>
+</body>
+</html>
