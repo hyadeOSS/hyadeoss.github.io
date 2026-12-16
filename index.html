@@ -213,6 +213,15 @@
       data-pins='[{"x":664,"y":190,"lx":930,"ly":95,"en":"Get: install from GitHub","it":"Get: installa da GitHub"},{"x":100,"y":254,"lx":330,"ly":345,"en":"Submit an app of your own","it":"Proponi una tua app"},{"x":826,"y":262,"lx":1010,"ly":380,"en":"ACode: the code editor","it":"ACode: l’editor di codice"}]'></div>
   </section>
 
+  <section class="flip">
+    <div class="copy">
+      <h2 data-en="Cepheus, the kernel, in its own language." data-it="Cepheus, il kernel, nel suo linguaggio."></h2>
+      <span class="wip" data-en="Work in progress" data-it="In sviluppo (WIP)"></span>
+      <p data-en="Cepheus is the HyadeOS kernel. It is being built with Archimede, a language made for HyadeOS: close to C, with safer integers and slices, compiled straight to x86-64. Today Cepheus runs on Node.js; the Archimede compiler and the native kernel are still in development, and the syntax is a draft." data-it="Cepheus è il kernel di HyadeOS. Lo stiamo costruendo con Archimede, un linguaggio nato per HyadeOS: vicino al C, con interi e slice più sicuri, compilato direttamente per x86-64. Oggi Cepheus gira su Node.js; il compilatore Archimede e il kernel nativo sono ancora in sviluppo, e la sintassi è una bozza."></p>
+    </div>
+    <div class="frame" data-mask="inset" data-term="3"></div>
+  </section>
+
   <section>
     <div class="copy">
       <h2 data-en="On FreeBSD, the whole screen." data-it="Su FreeBSD, tutto lo schermo."></h2>
@@ -381,7 +390,8 @@
   // typewriter in the terminal frames
   var SCRIPTS = {
     '1': [['$ ', 'store add ~/Projects/myapp'], ['', 'Installed myapp from your home folder'], ['$ ', 'store list'], ['', 'Weather   ACode   HyadeCalc   myapp']],
-    '2': [['# ', 'sh freebsd/setup-kiosk.sh'], ['', 'HyadeOS will start at boot'], ['# ', 'reboot'], ['', 'HyadeOS is the only thing on screen']]
+    '2': [['# ', 'sh freebsd/setup-kiosk.sh'], ['', 'HyadeOS will start at boot'], ['# ', 'reboot'], ['', 'HyadeOS is the only thing on screen']],
+    '3': [['', 'fn add(a: i64, b: i64) -> i64 {'], ['', '    return a + b;'], ['', '}'], ['', 'fn main() -> i32 {'], ['', '    io.print("hello\\n");'], ['', '    return 0;'], ['', '}']]
   };
   var terms = Array.prototype.slice.call(document.querySelectorAll('.frame[data-term]')).map(function (f) {
     return { f: f, pre: f.querySelector('pre'), lines: SCRIPTS[f.dataset.term], timer: null, done: false };
