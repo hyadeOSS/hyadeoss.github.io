@@ -496,7 +496,7 @@
             <section id="overview">
                 <h2><span class="num">00</span>What is a hyadeOS app</h2>
                 <p>hyadeOS is a web-based OS: an <strong>Electron</strong> shell on top of a local
-                    <strong>Node.js / Express</strong> backend (the "kernel", <code>server.js</code>). Every app you see
+                    <strong>Node.js / Express</strong> backend (the kernel, called Cepheus, <code>server.js</code>). Every app you see
                     on the desktop is a web page.</p>
                 <p>An app is a folder with an <code>index.html</code>. When it's installed it lives in
                     <code>desktop/apps/&lt;app-id&gt;/</code>, and the desktop opens it inside a window. hyadeOS draws
@@ -593,7 +593,7 @@ npm run boot:status    <span class="c"># check the current mode</span></code></p
                 <div class="tree">development/
 ├── system/
 │   ├── launcher.js          <span class="c">Electron entry point</span>
-│   ├── server.js            <span class="c">the kernel: Express backend + system API</span>
+│   ├── server.js            <span class="c">Cepheus, the kernel: Express backend + system API</span>
 │   ├── config.json          <span class="c">OS state (installed apps, settings…)</span>
 │   ├── store-catalog.json   <span class="c">local copy of the Store catalog</span>
 │   ├── app-permissions.json <span class="c">per-app endpoint rules</span>
