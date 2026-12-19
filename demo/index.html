@@ -37,6 +37,11 @@
   [hidden] { display:none !important; }
   @media (max-width:700px) { .note .long { display:none; } header { gap:10px; } }
   @media (max-width:480px) { .note { display:none; } .acts { margin-left:auto; } }
+  /* phone held upright: turn the page sideways so the desktop gets a landscape screen */
+  @media (orientation:portrait) and (max-width:600px) {
+    html { overflow:hidden; }
+    body { position:fixed; top:0; left:0; width:100vh; width:100dvh; height:100vw; height:100dvw; transform-origin:top left; transform:translateX(100vw) rotate(90deg); }
+  }
 </style>
 </head>
 <body>
@@ -133,6 +138,7 @@
     sw.postMessage('reset');
   });
 })();
+try { addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }); } catch (e) {}
 </script>
 </body>
 </html>
