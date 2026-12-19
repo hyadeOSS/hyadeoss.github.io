@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/desktop/assets/i18n-data.js"></script>
+  <script src="/desktop/assets/i18n.js"></script>
+  <script src="/desktop/assets/accent.js"></script>
+  <link rel="stylesheet" href="/desktop/assets/mw-design.css">
+  <script src="/desktop/assets/mw-theme.js"></script>
+  <link href="/desktop/assets/fonts/fonts.css" rel="stylesheet">
+
+  <style>
+    /* Shared hyadeOS app language: the same glass sidebar, accent, radii and
+       type scale used by Files and Music, so the Store feels part of the system. */
+    :root {
+      --accent: var(--mw-accent);
+      --text: var(--mw-text);
+      --text-secondary: var(--mw-text-muted);
+      --text-dim: var(--mw-text-dim);
+      --sidebar: var(--mw-glass-sidebar);
+      --hover: var(--mw-fill);
+      --surface: var(--mw-fill-subtle);
+      --surface-hover: var(--mw-fill-hover);
+      --glass-border: var(--mw-border);
+      --hairline: var(--mw-border-subtle);
+      --field-bg: var(--mw-field);
+      --insider: #ffb340;
+      --insider-bg: rgba(255, 159, 10, 0.16);
+      --danger: #ff453a;
+      --ok: #32d74b;
+      --spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --squircle: 22%;
+    }
+
+    * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--sys-accent-text); outline-offset: 2px; }
+
+    body {
+      margin: 0;
+      display: flex;
+      height: 100vh;
+      background: transparent;
+      font-family: 'Poppins', sans-serif;
+      color: var(--text);
+      user-select: none;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; }
+
+    /* ─────────────── Sidebar ─────────────── */
+    .sidebar {
+      width: 230px;
+      flex: 0 0 230px;
+      background: var(--sidebar);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border-right: 1px solid rgba(0, 0, 0, 0.4);
+      box-shadow: inset -1px 0 0 var(--mw-fill-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 12px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .sidebar-header { padding: 12px 8px 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
+
+    .sidebar-heading {
+      padding: 14px 10px 4px;
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 180ms ease;
+    }
+    .nav-item:hover:not(.active) { background: var(--mw-fill); }
+    .nav-item.active { background: var(--accent); font-weight: 500; color: var(--sys-accent-on); }
+    .nav-item .title { flex: 1; }
+
+    .nav-count {
+      min-width: 18px;
+      padding: 0 6px;
+      border-radius: 100px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+    }
+    .nav-count[hidden] { display: none; }
+
+    .icon-bg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border-radius: 6px;
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .icon-bg .material-symbols-outlined { font-size: 15px; }
+    .c-discover { background: linear-gradient(180deg, #0a84ff, #007aff); }
+    .c-library  { background: linear-gradient(180deg, #5e5ce6, #4b49c4); }
+    .c-updates  { background: linear-gradient(180deg, #30d158, #24a845); }
+    .c-publish  { background: linear-gradient(180deg, #ff9f0a, #d98608); }
+    .c-settings { background: linear-gradient(180deg, #8e8e93, #636366); }
+
+    .sidebar-note { margin-top: auto; padding: 10px; color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+
+    /* ─────────────── Chrome ─────────────── */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+    .top-bar {
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 20px;
+      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1px solid var(--mw-fill-subtle);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.2s;
+    }
+    .icon-btn:hover:not(:disabled) { background: var(--hover); }
+    .icon-btn:active:not(:disabled) { transform: scale(0.9); }
+    .icon-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .search-bar {
+      flex: 1;
+      max-width: 520px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: var(--mw-fill-subtle);
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus-within { border-color: var(--sys-accent-text); }
+    .search-bar .material-symbols-outlined { font-size: 17px; color: var(--text-secondary); }
+    .search-bar input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text); font-family: inherit; font-size: 13px; }
+    .search-bar input::placeholder { color: var(--text-dim); }
+
+    .account-btn { width: 32px; height: 32px; flex: 0 0 32px; margin-left: auto; padding: 0; border: none; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,0.08); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+    .account-btn:hover { box-shadow: 0 0 0 2px var(--sys-accent-text); }
+    .account-btn:active { transform: scale(0.92); }
+    .account-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .main { flex: 1; overflow-y: auto; }
+
+    .view { display: none; max-width: 980px; padding: 26px 30px 48px; }
+    .view.active { display: block; animation: viewIn 0.3s var(--spring) both; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .page-title { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+    .page-sub { margin: 2px 0 0; color: var(--text-secondary); font-size: 12.5px; }
+
+    .section { margin-top: 28px; }
+    .section:first-of-type { margin-top: 0; }
+    .section-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+
+    /* Filter chips (Discover) */
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 5px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .chip:hover { color: var(--text); }
+    .chip[aria-pressed="true"] { background: var(--mw-fill-key-hover); border-color: transparent; color: var(--text); }
+
+    /* ─────────────── App list ─────────────── */
+    .app-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      column-gap: 24px;
+    }
+
+    .app-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .app-row:hover { background: var(--hover); }
+
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--squircle);
+      background: var(--field-bg);
+      font-size: 26px;
+    }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+    .app-meta { flex: 1; min-width: 0; }
+    .app-name-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .app-name { margin: 0; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-sub { margin: 1px 0 0; font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--insider-bg);
+      color: var(--insider);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 15px;
+      text-transform: uppercase;
+    }
+    .badge.neutral { background: var(--mw-fill); color: var(--text-secondary); }
+
+    .pill-btn {
+      flex-shrink: 0;
+      min-width: 66px;
+      padding: 5px 14px;
+      border: none;
+      border-radius: 100px;
+      background: var(--mw-fill);
+      color: var(--sys-accent-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .pill-btn:hover:not(:disabled) { background: var(--mw-fill-key-hover); }
+    .pill-btn:active:not(:disabled) { transform: scale(0.95); }
+    .pill-btn:disabled { color: var(--text-dim); cursor: default; }
+    .pill-btn.quiet { color: var(--text); }
+
+    .empty {
+      padding: 48px 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      text-align: center;
+    }
+    .empty .material-symbols-outlined { display: block; margin-bottom: 8px; font-size: 32px; color: var(--text-dim); }
+
+    .skeleton .app-icon, .skeleton .sk-line { background: var(--mw-fill-subtle); border-color: transparent; animation: pulse 1.4s ease-in-out infinite; }
+    .sk-line { height: 10px; border-radius: 4px; margin: 4px 0; }
+    @keyframes pulse { 50% { opacity: 0.45; } }
+
+    /* ─────────────── App page ─────────────── */
+    .lp-header { display: flex; align-items: center; gap: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--hairline); }
+    .lp-icon { width: 96px; height: 96px; font-size: 48px; }
+    .lp-info { flex: 1; min-width: 0; }
+    .lp-title-line { display: flex; align-items: center; gap: 8px; }
+    .lp-title { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+    .lp-dev { margin: 2px 0 14px; color: var(--sys-accent-text); font-size: 13px; font-weight: 500; }
+    .lp-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lp-error { margin-top: 10px; color: var(--danger); font-size: 12.5px; }
+    .lp-error:empty { display: none; }
+
+    .btn {
+      padding: 8px 22px;
+      border: none;
+      border-radius: 100px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, opacity 0.2s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn.primary { background: var(--accent); color: var(--sys-accent-on); }
+    .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--sys-accent) 85%, black); }
+    .btn.secondary { background: var(--mw-fill); color: var(--text); }
+    .btn.secondary:hover:not(:disabled) { background: var(--mw-fill-key-hover); }
+    .btn.danger { background: transparent; color: var(--danger); padding-left: 12px; padding-right: 12px; }
+    .btn.danger:hover:not(:disabled) { background: rgba(255, 69, 58, 0.12); }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+
+    .link-btn { padding: 0; border: none; background: none; color: var(--sys-accent-text); font-size: 12px; cursor: pointer; }
+    .link-btn:hover { text-decoration: underline; }
+
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+    .fact { padding: 0 14px; border-left: 1px solid var(--hairline); min-width: 0; }
+    .fact:first-child { padding-left: 0; border-left: none; }
+    .fact-label { color: var(--text-dim); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .fact-value { margin-top: 2px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fact-value a { color: var(--text); text-decoration: none; }
+    .fact-value a:hover { color: var(--sys-accent-text); }
+
+    /* Screenshots: a horizontal strip, click to enlarge. */
+    .shots { display: flex; gap: 12px; margin-top: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; }
+    .shots:empty { display: none; }
+    .shot {
+      flex: 0 0 auto;
+      height: 220px;
+      max-width: 420px;
+      padding: 0;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--field-bg);
+      cursor: zoom-in;
+      scroll-snap-align: start;
+    }
+    .shot img { display: block; height: 100%; width: auto; max-width: 420px; object-fit: cover; }
+    .shot.loading { width: 340px; animation: pulse 1.4s ease-in-out infinite; }
+
+    .lightbox { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 0, 0, 0.85); }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: calc(100% - 140px); max-height: calc(100% - 60px); border-radius: var(--radius-md); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); user-select: none; }
+    .lightbox .icon-btn { background: var(--mw-fill); }
+    .lightbox .lb-close { position: absolute; top: 14px; right: 14px; }
+    .lightbox .lb-count { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: var(--text-secondary); font-size: 12px; }
+
+    /* Screenshot picker (Submit) */
+    .shot-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .thumb { position: relative; width: 96px; height: 64px; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); overflow: hidden; background: var(--field-bg); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb .remove { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 14px; line-height: 20px; cursor: pointer; }
+    .thumb.auto { opacity: 0.75; }
+    .thumb-add { width: 96px; height: 64px; border: 1px dashed var(--glass-border); border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; cursor: pointer; }
+    .thumb-add:hover { color: var(--text); border-color: var(--text-secondary); }
+    .thumb-add .material-symbols-outlined { font-size: 18px; }
+    .preview-shot { display: block; width: 100%; height: 120px; margin-top: 12px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--glass-border); }
+
+    .share p { margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+    .share ol { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: var(--text); }
+    .share li { margin-bottom: 10px; }
+    .share li::marker { color: var(--text-dim); }
+    .share-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .btn.sm { padding: 5px 12px; font-size: 11.5px; }
+    .share-links { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .share-links a { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 11px; line-height: 1.4; text-decoration: none; transition: background 0.15s; }
+    .share-links a:hover { background: var(--hover); }
+    .share-links a b { color: var(--text); font-weight: 500; font-size: 12px; }
+    .share-links .material-symbols-outlined { font-size: 18px; color: var(--sys-accent-text); }
+    .json-preview { margin: 10px 0 0; max-height: 160px; overflow: auto; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--field-bg); color: var(--text-secondary); font: 10.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; user-select: text; }
+
+    .lp-desc { margin: 20px 0 0; max-width: 680px; color: var(--mw-text-body); font-size: 13px; line-height: 1.7; white-space: pre-wrap; user-select: text; }
+
+    /* ─────────────── Updates ─────────────── */
+    .update-row .app-sub b { color: var(--text); font-weight: 500; }
+
+    /* ─────────────── Forms (Submit, Settings) ─────────────── */
+    .submit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; align-items: start; }
+
+    .form { display: flex; flex-direction: column; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .label { font-size: 12px; font-weight: 500; color: var(--text); }
+    .label .opt { color: var(--text-dim); font-weight: 400; }
+    .hint { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+    .field.invalid .input { border-color: var(--danger); }
+    .field-error { font-size: 11.5px; color: var(--danger); }
+    .field-error:empty { display: none; }
+
+    .input {
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 11px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      background: var(--field-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      transition: border-color 0.2s;
+      user-select: text;
+    }
+    .input:focus { border-color: var(--sys-accent-text); }
+    .input::placeholder { color: var(--text-dim); }
+    textarea.input { resize: vertical; min-height: 92px; line-height: 1.5; }
+    .input.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+
+    .segmented { display: inline-flex; padding: 2px; border-radius: var(--radius-sm); background: var(--field-bg); border: 1px solid var(--glass-border); }
+    .segmented button { padding: 5px 14px; border: none; border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+    .segmented button[aria-pressed="true"] { background: var(--mw-fill-key-hover); color: var(--text); }
+
+    .icon-picker { display: flex; align-items: center; gap: 10px; }
+    .icon-picker .app-icon { width: 40px; height: 40px; font-size: 22px; }
+    .icon-picker .input { flex: 1; }
+
+    details.more summary { cursor: pointer; font-size: 12px; color: var(--text-secondary); list-style: none; }
+    details.more summary::before { content: "+ "; }
+    details.more[open] summary::before { content: "− "; }
+    details.more .field { margin-top: 10px; }
+
+    .form-footer { display: flex; align-items: center; gap: 12px; }
+    .form-status { font-size: 12.5px; color: var(--text-secondary); }
+    .form-status.ok { color: var(--ok); }
+    .form-status.err { color: var(--danger); }
+
+    .preview { position: sticky; top: 0; }
+    .preview-card { padding: 14px; border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--surface); }
+    .preview-card .app-row { padding: 0; border: none; cursor: default; }
+    .preview-card .app-row:hover { background: none; }
+    .preview-desc { margin: 12px 0 0; color: var(--text-secondary); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; max-height: 140px; overflow: hidden; }
+
+    .settings-group { border: 1px solid var(--glass-border); border-radius: var(--radius-lg); background: var(--surface); }
+    .settings-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--hairline); }
+    .settings-row:first-child { border-top: none; }
+    .settings-row .text { flex: 1; min-width: 0; }
+    .settings-row .name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+    .settings-row .desc { margin-top: 2px; font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; }
+
+    .switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 100px; background: var(--mw-fill-key-hover); transition: background 0.2s; pointer-events: none; }
+    .switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.25s var(--spring); }
+    .switch input:checked + span { background: var(--ok); }
+    .switch input:checked + span::after { transform: translateX(16px); }
+    .switch input:disabled { cursor: default; }
+    .switch input:disabled + span { opacity: 0.5; }
+
+    .about { margin-top: 32px; color: var(--text-dim); font-size: 11.5px; line-height: 1.6; }
+
+    /* ─────────────── Dialogs ─────────────── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.55);
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: 420px;
+      max-width: calc(100% - 32px);
+      padding: 22px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      background: rgba(24, 25, 28, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      animation: viewIn 0.25s var(--spring) both;
+    }
+    .modal h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+    .modal p { margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+    .eula-box {
+      height: 160px;
+      margin-top: 14px;
+      padding: 12px;
+      overflow-y: auto;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      background: var(--field-bg);
+      color: var(--text-secondary);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice:hover { background: var(--surface-hover); }
+    .choice:has(input:checked) { border-color: var(--sys-accent-text); background: color-mix(in srgb, var(--sys-accent) 10%, transparent); }
+    .choice input { margin: 3px 0 0; accent-color: var(--sys-accent); }
+    .choice .name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+    .choice .ver { margin-left: auto; color: var(--text-dim); font-size: 11.5px; font-weight: 400; }
+    .choice .desc { margin-top: 2px; font-size: 11.5px; color: var(--text-secondary); }
+    .choice-body { flex: 1; min-width: 0; }
+
+    @media (max-width: 760px) {
+      .submit-layout { grid-template-columns: 1fr; }
+      .preview { position: static; }
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+      .fact:nth-child(3) { padding-left: 0; border-left: none; }
+    }
+
+    * { scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+  
+    /* Permissions (kept from the previous Store): asked before installing an app from another developer, and changeable later. */
+    .perm-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-top: 14px; }
+    .perm-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); font-size: 12.5px; cursor: pointer; }
+    .perm-row .material-symbols-outlined { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 18px; background: rgba(10, 132, 255, 0.18); color: var(--sys-accent-text); flex-shrink: 0; }
+    .perm-row.medium .material-symbols-outlined { background: var(--insider-bg); color: var(--insider); }
+    .perm-row > div { flex: 1; }
+    .perm-row small { display: block; color: var(--text-secondary); font-size: 11.5px; }
+    .perm-row input { width: 18px; height: 18px; accent-color: var(--sys-accent-text); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">Store</div>
+
+    <div class="sidebar-heading" data-i18n="store.nav.browse">Browse</div>
+    <div class="nav-item active" data-view="home" role="button" tabindex="0">
+      <div class="icon-bg c-discover"><span class="material-symbols-outlined">explore</span></div>
+      <span class="title" data-i18n="store.nav.discover">Discover</span>
+    </div>
+    <div class="nav-item" data-view="library" role="button" tabindex="0">
+      <div class="icon-bg c-library"><span class="material-symbols-outlined">apps</span></div>
+      <span class="title" data-i18n="store.nav.library">Installed</span>
+    </div>
+    <div class="nav-item" data-view="updates" role="button" tabindex="0">
+      <div class="icon-bg c-updates"><span class="material-symbols-outlined">download</span></div>
+      <span class="title" data-i18n="store.nav.updates">Updates</span>
+      <span class="nav-count" id="updatesCount" hidden></span>
+    </div>
+
+    <div class="sidebar-heading" data-i18n="store.nav.developers">Developers</div>
+    <div class="nav-item" data-view="publish" role="button" tabindex="0">
+      <div class="icon-bg c-publish"><span class="material-symbols-outlined">upload</span></div>
+      <span class="title" data-i18n="store.nav.submit">Submit an app</span>
+    </div>
+
+    <div class="sidebar-heading" data-i18n="store.nav.system">System</div>
+    <div class="nav-item" data-view="settings" role="button" tabindex="0">
+      <div class="icon-bg c-settings"><span class="material-symbols-outlined">tune</span></div>
+      <span class="title" data-i18n="store.nav.sources">Sources</span>
+    </div>
+
+    <div class="sidebar-note" data-i18n="store.nav.note">Apps are installed from their public source repository.</div>
+  </aside>
+
+  <div class="main-wrapper">
+    <div class="top-bar">
+      <button class="icon-btn" id="navBack" type="button" disabled title="Back" data-i18n-title="common.back"><span class="material-symbols-outlined">chevron_left</span></button>
+      <div class="search-bar">
+        <span class="material-symbols-outlined">search</span>
+        <input type="search" id="searchInput" placeholder="Search apps" data-i18n-placeholder="store.search" autocomplete="off">
+      </div>
+      <button class="account-btn" id="accountBtn" type="button" title="Account" data-i18n-title="store.account">
+        <img alt="" src="/api/users/avatar/me" onerror="this.onerror=null;this.src='/desktop/assets/avatar.png'">
+      </button>
+    </div>
+
+    <div class="main" id="main">
+      <!-- Discover -->
+      <section id="view-home" class="view active">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="homeTitle" data-i18n="store.nav.discover">Discover</h1>
+            <p class="page-sub" id="homeSub"></p>
+          </div>
+          <div class="chips" id="filterChips" role="group">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="store.filter.all">All</button>
+            <button class="chip" type="button" data-filter="stable" aria-pressed="false" data-i18n="store.filter.stable">Stable</button>
+            <button class="chip" type="button" data-filter="insiders" aria-pressed="false" data-i18n="store.filter.insider">Insider</button>
+          </div>
+        </div>
+        <div class="app-list" id="appGrid"></div>
+      </section>
+
+      <!-- Installed -->
+      <section id="view-library" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" data-i18n="store.nav.library">Installed</h1>
+            <p class="page-sub" data-i18n="store.library.sub">Apps you got from the Store.</p>
+          </div>
+        </div>
+        <div class="app-list" id="libraryList"></div>
+      </section>
+
+      <!-- Updates -->
+      <section id="view-updates" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" data-i18n="store.nav.updates">Updates</h1>
+            <p class="page-sub" id="updatesSub"></p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn secondary" id="btnCheckUpdates" type="button" data-i18n="store.updates.check">Check now</button>
+            <button class="btn primary" id="btnUpdateAll" type="button" hidden data-i18n="store.updates.all">Update all</button>
+          </div>
+        </div>
+        <div class="app-list" id="updatesList" style="grid-template-columns: 1fr;"></div>
+      </section>
+
+      <!-- App page -->
+      <section id="view-landpage" class="view">
+        <div class="lp-header">
+          <div class="app-icon lp-icon" id="lpIcon"></div>
+          <div class="lp-info">
+            <div class="lp-title-line"><h1 class="lp-title" id="lpTitle"></h1><span id="lpBadge"></span></div>
+            <p class="lp-dev" id="lpDev"></p>
+            <div class="lp-actions" id="lpActions"></div>
+            <div id="installError" class="lp-error" role="alert"></div>
+          </div>
+        </div>
+        <div class="facts">
+          <div class="fact"><div class="fact-label" data-i18n="store.fact.version">Version</div><div class="fact-value" id="factVersion">—</div></div>
+          <div class="fact"><div class="fact-label" data-i18n="store.fact.builds">Builds</div><div class="fact-value" id="factBuilds">—</div></div>
+          <div class="fact"><div class="fact-label" data-i18n="store.fact.developer">Developer</div><div class="fact-value" id="factDev">—</div></div>
+          <div class="fact"><div class="fact-label" data-i18n="store.fact.source">Source</div><div class="fact-value" id="factSource">—</div></div>
+          <div class="fact"><div class="fact-label" data-i18n="store.fact.category">Category</div><div class="fact-value" id="factCategory">—</div></div>
+        </div>
+        <div class="shots" id="lpShots"></div>
+        <p id="lpDesc" class="lp-desc"></p>
+      </section>
+
+      <!-- Submit -->
+      <section id="view-publish" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" data-i18n="store.publish.title">Submit an app</h1>
+            <p class="page-sub" data-i18n="store.publish.sub">Paste your repository and the rest fills in. Add it here to test it, then send it to the official Store.</p>
+          </div>
+        </div>
+        <div class="submit-layout">
+          <form class="form" id="publishForm" novalidate>
+            <div class="field" data-field="repoUrl">
+              <label class="label" for="pubRepo" data-i18n="store.publish.repo-label">Repository</label>
+              <input type="url" id="pubRepo" class="input mono" placeholder="https://github.com/you/your-app" spellcheck="false" autocomplete="off">
+              <div class="hint" data-i18n="store.publish.repo-hint">A GitHub repository with an index.html, or a raw link to a single .html file.</div>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-row">
+              <div class="field" data-field="title">
+                <label class="label" for="pubTitle" data-i18n="store.publish.app-name">Name</label>
+                <input type="text" id="pubTitle" class="input" maxlength="80" autocomplete="off">
+                <div class="field-error"></div>
+              </div>
+              <div class="field" data-field="developer">
+                <label class="label" for="pubDev" data-i18n="store.publish.developer">Developer</label>
+                <input type="text" id="pubDev" class="input" maxlength="80" autocomplete="off">
+                <div class="field-error"></div>
+              </div>
+            </div>
+
+            <div class="field" data-field="desc">
+              <label class="label" for="pubDesc" data-i18n="store.publish.desc">Description</label>
+              <textarea id="pubDesc" class="input" maxlength="4000" rows="4"></textarea>
+              <div class="field-error"></div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <span class="label" data-i18n="store.publish.channel">Channel</span>
+                <div class="segmented" id="pubChannel" role="group">
+                  <button type="button" data-channel="stable" aria-pressed="true" data-i18n="store.channel.stable">Stable</button>
+                  <button type="button" data-channel="insiders" aria-pressed="false" data-i18n="store.channel.insider">Insider</button>
+                </div>
+                <div class="hint" id="pubChannelHint"></div>
+              </div>
+              <div class="field">
+                <span class="label"><span data-i18n="store.publish.icon">Icon</span> <span class="opt" data-i18n="store.publish.optional">(optional)</span></span>
+                <div class="icon-picker">
+                  <div class="app-icon" id="pubIconPreview">📦</div>
+                  <input type="text" id="pubIconText" class="input" maxlength="8" placeholder="Emoji" data-i18n-placeholder="store.publish.emoji-short" autocomplete="off">
+                  <button type="button" class="icon-btn" id="pubIconPick" title="Upload image" data-i18n-title="store.publish.upload"><span class="material-symbols-outlined">image</span></button>
+                  <input type="file" id="pubIconFile" accept="image/png, image/jpeg" hidden>
+                </div>
+                <div class="hint" data-i18n="store.publish.icon-hint">Empty uses icon.png from the repository.</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label"><span data-i18n="store.publish.screenshots">Screenshots</span> <span class="opt" data-i18n="store.publish.optional">(optional)</span></span>
+              <div class="shot-picker" id="pubShots"></div>
+              <input type="file" id="pubShotFiles" accept="image/png, image/jpeg, image/webp" multiple hidden>
+              <div class="hint" id="pubShotsHint"></div>
+            </div>
+
+            <details class="more" id="pubMore">
+              <summary data-i18n="store.publish.advanced">ID and license</summary>
+              <div class="field" data-field="id">
+                <label class="label" for="pubId" data-i18n="store.publish.bundle-id">App ID</label>
+                <input type="text" id="pubId" class="input mono" maxlength="64" spellcheck="false" autocomplete="off">
+                <div class="hint" data-i18n="store.publish.id-hint">The folder the app installs into. Letters, digits, - and _.</div>
+                <div class="field-error"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="pubEula"><span data-i18n="store.publish.eula-label">License agreement</span> <span class="opt" data-i18n="store.publish.optional">(optional)</span></label>
+                <textarea id="pubEula" class="input" rows="3"></textarea>
+                <div class="hint" data-i18n="store.publish.eula-hint">Empty uses EULA, LICENSE or LICENSE.md from the repository, if there is one.</div>
+              </div>
+            </details>
+
+            <div class="form-footer">
+              <button class="btn primary" type="submit" id="btnPublish" data-i18n="store.publish.submit">Add to Store</button>
+              <span class="form-status" id="publishStatus" role="status"></span>
+            </div>
+          </form>
+
+          <aside class="preview">
+            <div class="section-title" data-i18n="store.publish.preview">Preview</div>
+            <div class="preview-card">
+              <div class="app-row">
+                <div class="app-icon" id="prevIcon">📦</div>
+                <div class="app-meta">
+                  <div class="app-name-line"><h3 class="app-name" id="prevTitle"></h3><span id="prevBadge"></span></div>
+                  <p class="app-sub" id="prevDev"></p>
+                </div>
+                <button class="pill-btn" type="button" tabindex="-1" data-i18n="store.get">Get</button>
+              </div>
+              <img class="preview-shot" id="prevShot" alt="" hidden>
+              <p class="preview-desc" id="prevDesc"></p>
+            </div>
+
+            <div class="section-title" style="margin-top: 22px;" data-i18n="store.share.title">Publish for everyone</div>
+            <div class="preview-card share">
+              <p data-i18n="store.share.text">“Add to Store” only lists the app on this computer. To get it into the official catalog, send its entry to the hyadeOS team:</p>
+              <ol>
+                <li><span data-i18n="store.share.step1">Export the entry.</span>
+                  <div class="share-actions">
+                    <button class="btn secondary sm" type="button" id="btnCopyJson" data-i18n="store.share.copy">Copy JSON</button>
+                    <button class="btn secondary sm" type="button" id="btnSaveJson" data-i18n="store.share.download">Download</button>
+                  </div>
+                </li>
+                <li><span data-i18n="store.share.step2">Then either:</span>
+                  <div class="share-links">
+                    <a id="lnkPullRequest" href="https://github.com/hyadeOSS/store/edit/main/store-catalog.json" target="_blank" rel="noopener"><span class="material-symbols-outlined">merge</span><span><b data-i18n="store.share.pr">Open a pull request</b><br><span id="lnkPullRequestHint">Add it to store-catalog.json in hyadeOSS/store-catalog.</span></span></a>
+                    <a href="https://discord.gg/YDVxw6jfbH" target="_blank" rel="noopener"><span class="material-symbols-outlined">forum</span><span><b data-i18n="store.share.discord">Join the Discord</b><br><span data-i18n="store.share.discord-hint">Open a ticket and paste the JSON.</span></span></a>
+                  </div>
+                </li>
+              </ol>
+              <p class="hint" id="shareNote" hidden data-i18n="store.share.uploads-note">Uploaded images stay on this computer. Put icon.png and a screenshots/ folder in your repository so the official catalog can show them.</p>
+              <pre class="json-preview" id="jsonPreview"></pre>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Sources -->
+      <section id="view-settings" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" data-i18n="store.nav.sources">Sources</h1>
+            <p class="page-sub" data-i18n="store.sources.sub">Catalogs the Store shows apps from. They add up: turning on Insider keeps every stable app.</p>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="text">
+              <div class="name" data-i18n="store.channel.stable">Stable</div>
+              <div class="desc" data-i18n="store.sources.stable">Tested releases. Always on.</div>
+            </div>
+            <label class="switch"><input type="checkbox" checked disabled><span></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="text">
+              <div class="name"><span data-i18n="store.channel.insider">Insider</span> <span class="badge" data-i18n="store.badge.insider">Insider</span></div>
+              <div class="desc" data-i18n="store.sources.insiders">Early and experimental builds. They may be unfinished or break. Apps that have both builds ask which one to install.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="srcInsiders"><span></span></label>
+          </div>
+        </div>
+        <div class="form-status" id="sourcesStatus" role="status" style="margin-top: 8px;"></div>
+
+        <div class="section">
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="text">
+                <div class="name" data-i18n="store.settings.catalog">Refresh catalog</div>
+                <div class="desc" id="catalogStatus" data-i18n="store.settings.catalog-text">The Store refreshes when it opens. Refresh now to pick up apps published since.</div>
+              </div>
+              <button class="btn secondary" type="button" id="btnUpdateCatalog" data-i18n="store.settings.update-catalog">Refresh</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="about">hyadeOS Store · <span data-i18n="store.about.version">Version</span> 1.1.0 · <span data-i18n="store.about.copyright">© 2026 mariowstech and contributors.</span><br><span data-i18n="store.about.system-updates">System updates are in Settings.</span></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Choose build -->
+  <div class="overlay" id="channelOverlay" role="dialog" aria-modal="true" aria-labelledby="channelTitle">
+    <form class="modal" id="channelForm">
+      <h2 id="channelTitle" data-i18n="store.choose.title">Which build?</h2>
+      <p id="channelIntro"></p>
+      <div class="choices">
+        <label class="choice">
+          <input type="radio" name="channel" value="stable" checked>
+          <div class="choice-body">
+            <div class="name"><span data-i18n="store.channel.stable">Stable</span><span class="ver" id="verStable"></span></div>
+            <div class="desc" data-i18n="store.choose.stable">Recommended for everyday use.</div>
+          </div>
+        </label>
+        <label class="choice">
+          <input type="radio" name="channel" value="insiders">
+          <div class="choice-body">
+            <div class="name"><span data-i18n="store.channel.insider">Insider</span> <span class="badge" data-i18n="store.badge.insider">Insider</span><span class="ver" id="verInsiders"></span></div>
+            <div class="desc" data-i18n="store.choose.insider">Newest features first. May be unstable.</div>
+          </div>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" data-close data-i18n="common.cancel">Cancel</button>
+        <button class="btn primary" type="submit" data-i18n="store.install">Install</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Screenshot viewer -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="icon-btn lb-close" type="button" data-lb="close" title="Close" data-i18n-title="common.close"><span class="material-symbols-outlined">close</span></button>
+    <button class="icon-btn" type="button" data-lb="prev"><span class="material-symbols-outlined">chevron_left</span></button>
+    <img id="lightboxImg" alt="">
+    <button class="icon-btn" type="button" data-lb="next"><span class="material-symbols-outlined">chevron_right</span></button>
+    <div class="lb-count" id="lightboxCount"></div>
+  </div>
+
+  <!-- License -->
+  <div class="overlay" id="eulaOverlay" role="dialog" aria-modal="true" aria-labelledby="eulaTitle">
+    <div class="modal">
+      <h2 id="eulaTitle" data-i18n="store.eula.title">License Agreement</h2>
+      <p id="eulaIntro"></p>
+      <div class="eula-box" id="eulaBox"></div>
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" data-close data-i18n="store.eula.decline">Decline</button>
+        <button class="btn primary" type="button" id="eulaAccept" data-i18n="store.eula.accept">I Agree</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="permOverlay" role="dialog" aria-modal="true" aria-labelledby="permTitle">
+    <div class="modal">
+      <h2 id="permTitle"></h2>
+      <p id="permIntro"></p>
+      <div class="perm-list" id="permList"></div>
+      <div class="modal-actions">
+        <button class="btn secondary" type="button" data-close data-i18n="common.cancel">Cancel</button>
+        <button class="btn primary" type="button" id="permConfirm"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const t = (key, fallback, vars) => hyadeOSI18n.t(key, fallback, vars);
+    const $ = id => document.getElementById(id);
+
+    const state = {
+      catalog: [],
+      installed: new Map(),  // appId -> installed record (with .channel)
+      updates: [],
+      sources: { stable: true, insiders: false },
+      canInstall: true,
+      current: null,         // app open on its page
+      filter: 'all',
+      view: 'home',
+      prevView: null,
+      busy: new Set()        // appIds with an install/update running
+    };
+
+    // ─────────── Helpers ───────────
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v === true ? '' : v);
+      }
+      children.flat().forEach(c => c != null && node.append(c));
+      return node;
+    }
+
+    function iconNode(icon, cls = 'app-icon') {
+      const box = el('div', { class: cls });
+      if (icon && /[/.]/.test(icon)) {
+        const img = el('img', { src: icon, alt: '', loading: 'lazy' });
+        img.onerror = () => { img.remove(); box.textContent = '📦'; };
+        box.append(img);
+      } else box.textContent = icon || '📦';
+      return box;
+    }
+
+    const insiderBadge = () => el('span', { class: 'badge', text: hyadeOSI18n.t('store.badge.insider', 'Insider') });
+    const channelName = ch => ch === 'insiders' ? hyadeOSI18n.t('store.channel.insider', 'Insider') : hyadeOSI18n.t('store.channel.stable', 'Stable');
+    const variantOf = (app, ch) => (app.variants || []).find(v => v.channel === ch);
+    const hasBoth = app => (app.channels || []).length > 1;
+    const isInstalled = id => state.installed.has(id);
+    const installedChannel = id => (state.installed.get(id) || {}).channel || 'stable';
+    const updateFor = id => state.updates.find(u => u.appId === id);
+
+    // The build a row stands for: what's installed, else the only one there is.
+    function shownAsInsider(app) {
+      if (isInstalled(app.id)) return installedChannel(app.id) === 'insiders';
+      return !!app.insidersOnly;
+    }
+
+    function openApp(appId) {
+      window.parent.postMessage({ type: 'open-app-from-store', appId }, '*');
+    }
+
+    async function api(url, body) {
+      const res = await fetch(url, body === undefined ? { cache: 'no-store' } : {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      let data = {};
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok && data.success !== true) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // ─────────── Data ───────────
+    async function loadInstalled() {
+      try {
+        const conf = await api('/get-settings');
+        state.installed = new Map((conf.installedApps || []).map(a => [a.appId || a, typeof a === 'object' ? a : { appId: a }]));
+        if (typeof conf.username === 'string' && conf.username.trim()) $('accountBtn').title = conf.username.trim();
+      } catch (e) { console.warn('Could not load installed apps:', e); }
+    }
+
+    async function loadCatalog() {
+      try { state.catalog = await api('/api/store/catalog'); }
+      catch (e) { console.warn('Could not load store catalog:', e); state.catalog = []; }
+    }
+
+    async function loadSources() {
+      try { state.sources = await api('/api/store/sources'); } catch (e) {}
+      $('srcInsiders').checked = !!state.sources.insiders;
+      $('filterChips').hidden = !state.sources.insiders;
+      if (!state.sources.insiders) state.filter = 'all';
+    }
+
+    async function checkUpdates() {
+      $('btnCheckUpdates').disabled = true;
+      $('updatesSub').textContent = hyadeOSI18n.t('store.updates.checking', 'Checking for updates…');
+      try {
+        state.updates = (await api('/api/store/check-upgrades')).upgrades || [];
+        state.updatesChecked = new Date();
+      } catch (e) {
+        $('updatesSub').textContent = hyadeOSI18n.t('store.network-error', 'Network error.');
+      } finally {
+        $('btnCheckUpdates').disabled = false;
+      }
+      renderUpdates();
+      if (state.view === 'home') renderHome();
+      if (state.view === 'library') renderLibrary();
+      if (state.view === 'landpage') renderLandpage();
+    }
+
+    // ─────────── Rows ───────────
+    function actionButton(app) {
+      const id = app.id;
+      if (state.busy.has(id)) return el('button', { class: 'pill-btn', disabled: true, text: hyadeOSI18n.t('store.working', 'Working…') });
+      if (updateFor(id) && state.canInstall) {
+        return el('button', { class: 'pill-btn', text: hyadeOSI18n.t('store.update', 'Update'), onclick: e => { e.stopPropagation(); runUpdates([id]); } });
+      }
+      if (isInstalled(id)) {
+        return el('button', { class: 'pill-btn quiet', text: hyadeOSI18n.t('common.open', 'Open'), onclick: e => { e.stopPropagation(); openApp(id); } });
+      }
+      return el('button', {
+        class: 'pill-btn', text: hyadeOSI18n.t('store.get', 'Get'), disabled: !state.canInstall,
+        title: state.canInstall ? null : hyadeOSI18n.t('store.admin-only-hint', 'Only administrators can install apps on this computer.'),
+        onclick: e => { e.stopPropagation(); startInstall(app); }
+      });
+    }
+
+    function appRow(app, subtitle) {
+      return el('div', { class: 'app-row', role: 'button', tabindex: '0',
+          onclick: () => openLandpage(app.id),
+          onkeydown: e => { if (e.key === 'Enter') openLandpage(app.id); } },
+        iconNode(app.icon),
+        el('div', { class: 'app-meta' },
+          el('div', { class: 'app-name-line' }, el('h3', { class: 'app-name', text: app.title || app.id }), shownAsInsider(app) ? insiderBadge() : null),
+          el('p', { class: 'app-sub', text: subtitle ?? [app.developer, app.desc].filter(Boolean).join(' · ') })
+        ),
+        actionButton(app)
+      );
+    }
+
+    function emptyState(icon, text) {
+      return el('div', { class: 'empty', style: 'grid-column: 1 / -1' }, el('span', { class: 'material-symbols-outlined', text: icon }), text);
+    }
+
+    function skeleton(n = 6) {
+      return Array.from({ length: n }, () => el('div', { class: 'app-row skeleton' },
+        el('div', { class: 'app-icon' }),
+        el('div', { class: 'app-meta' }, el('div', { class: 'sk-line', style: 'width: 40%' }), el('div', { class: 'sk-line', style: 'width: 70%' }))));
+    }
+
+    // ─────────── Discover ───────────
+    function renderHome() {
+      const q = $('searchInput').value.toLowerCase().trim();
+      let apps = state.catalog;
+      if (state.filter !== 'all') apps = apps.filter(a => (a.channels || ['stable']).includes(state.filter));
+      if (q) apps = apps.filter(a => [a.title, a.developer, a.desc, a.id].some(s => String(s || '').toLowerCase().includes(q)));
+
+      $('homeTitle').textContent = q ? hyadeOSI18n.t('store.grid.results', 'Results') : hyadeOSI18n.t('store.nav.discover', 'Discover');
+      $('homeSub').textContent = q
+        ? hyadeOSI18n.t('store.grid.results-count', '{count} for “{query}”', { count: apps.length, query: q })
+        : hyadeOSI18n.t('store.grid.count', '{count} apps', { count: apps.length });
+
+      const grid = $('appGrid');
+      grid.replaceChildren(...(apps.length
+        ? apps.map(a => appRow(a))
+        : [emptyState(q ? 'search_off' : 'inventory_2', q ? hyadeOSI18n.t('store.grid.empty', 'No apps match your search.') : hyadeOSI18n.t('store.grid.empty-catalog', 'The catalog is empty. Check your connection and refresh.'))]));
+    }
+
+    // ─────────── Installed ───────────
+    function renderLibrary() {
+      const byId = new Map(state.catalog.map(a => [a.id, a]));
+      const rows = [...state.installed.values()].map(rec => {
+        const app = byId.get(rec.appId) || { id: rec.appId, title: rec.title, icon: rec.icon, channels: [rec.channel || 'stable'] };
+        const where = String(rec.repoUrl || '').startsWith('local:') ? hyadeOSI18n.t('store.library.sideloaded', 'Sideloaded') : channelName(rec.channel);
+        const row = appRow(app, [where, rec.version ? `v${rec.version}` : null].filter(Boolean).join(' · '));
+        if (!isTrustedRepo(rec.repoUrl) && !String(rec.repoUrl || '').startsWith('local:')) {
+          row.insertBefore(el('button', { class: 'pill-btn quiet', type: 'button', text: hyadeOSI18n.t('store.perm.manage', 'Manage permissions'),
+            onclick: e => { e.stopPropagation(); managePermissions(rec.appId); } }), row.lastElementChild);
+        }
+        return row;
+      });
+      $('libraryList').replaceChildren(...(rows.length ? rows : [emptyState('apps', hyadeOSI18n.t('store.library.empty', 'Nothing installed from the Store yet.'))]));
+    }
+
+    // ─────────── Updates ───────────
+    function renderUpdates() {
+      const n = state.updates.length;
+      $('updatesCount').hidden = n === 0;
+      $('updatesCount').textContent = n;
+      $('btnUpdateAll').hidden = n < 2 || !state.canInstall;
+      if (state.updatesChecked) {
+        $('updatesSub').textContent = n
+          ? hyadeOSI18n.t('store.updates.available', '{count} available', { count: n })
+          : hyadeOSI18n.t('store.updates.none-sub', 'Everything is up to date.');
+      }
+      const byId = new Map(state.catalog.map(a => [a.id, a]));
+      const rows = state.updates.map(u => {
+        const app = byId.get(u.appId) || { id: u.appId, title: u.title, icon: u.icon };
+        const sub = el('span', {}, `${channelName(u.channel)} · ${u.current} → `, el('b', { text: u.latest }));
+        const row = appRow(app, '');
+        row.classList.add('update-row');
+        row.querySelector('.app-sub').replaceChildren(sub);
+        return row;
+      });
+      $('updatesList').replaceChildren(...(rows.length ? rows
+        : [emptyState('task_alt', state.updatesChecked ? hyadeOSI18n.t('store.updates.none', 'All your apps are up to date.') : hyadeOSI18n.t('store.updates.checking', 'Checking for updates…'))]));
+    }
+
+    async function runUpdates(appIds) {
+      appIds.forEach(id => state.busy.add(id));
+      rerender();
+      try {
+        const r = await api('/api/store/do-upgrade', { appIds });
+        (r.updated || []).forEach(u => {
+          const rec = state.installed.get(u.appId);
+          if (rec) rec.version = u.version;
+          window.parent.postMessage({ type: 'app-updated-live', appId: u.appId }, '*');
+        });
+        state.updates = state.updates.filter(u => !(r.updated || []).some(x => x.appId === u.appId));
+        if (r.failed && r.failed.length) showError(hyadeOSI18n.t('store.updates.failed', 'Could not update: {apps}', { apps: r.failed.join(', ') }));
+      } catch (e) {
+        showError(hyadeOSI18n.t('store.error', 'Error: {error}', { error: e.message }));
+      } finally {
+        appIds.forEach(id => state.busy.delete(id));
+        rerender();
+      }
+    }
+
+    function showError(msg) {
+      if (state.view === 'landpage') $('installError').textContent = msg;
+      else $('updatesSub').textContent = msg;
+    }
+
+    // ─────────── App page ───────────
+    function openLandpage(id) {
+      const app = state.catalog.find(a => a.id === id);
+      if (!app) {
+        if (isInstalled(id)) openApp(id);
+        return;
+      }
+      state.current = app;
+      state.versions = null;
+      $('installError').textContent = '';
+      switchView('landpage');
+      renderLandpage();
+      api(`/api/store/app-versions?id=${encodeURIComponent(id)}`).then(r => {
+        if (state.current === app) { state.versions = r.versions; renderLandpage(); }
+      }).catch(() => {});
+    }
+
+    function renderLandpage() {
+      const app = state.current;
+      if (!app) return;
+      const inst = isInstalled(app.id);
+      const ch = inst ? installedChannel(app.id) : (app.insidersOnly ? 'insiders' : 'stable');
+      const variant = variantOf(app, ch) || {};
+
+      $('lpIcon').replaceWith(Object.assign(iconNode(app.icon, 'app-icon lp-icon'), { id: 'lpIcon' }));
+      $('lpTitle').textContent = app.title || app.id;
+      $('lpBadge').replaceChildren(shownAsInsider(app) ? insiderBadge() : '');
+      $('lpDev').textContent = app.developer || '';
+      $('lpDesc').textContent = variant.desc || app.desc || '';
+      if (state.shotsKey !== `${app.id}:${ch}`) loadShots(app, ch);
+
+      // Actions
+      const actions = [];
+      const busy = state.busy.has(app.id);
+      if (busy) {
+        actions.push(el('button', { class: 'btn primary', disabled: true, text: hyadeOSI18n.t('store.working', 'Working…') }));
+      } else if (inst) {
+        if (updateFor(app.id) && state.canInstall) actions.push(el('button', { class: 'btn primary', text: hyadeOSI18n.t('store.update', 'Update'), onclick: () => runUpdates([app.id]) }));
+        actions.push(el('button', { class: updateFor(app.id) ? 'btn secondary' : 'btn primary', text: hyadeOSI18n.t('common.open', 'Open'), onclick: () => openApp(app.id) }));
+        if (state.canInstall) {
+          const other = ch === 'insiders' ? 'stable' : 'insiders';
+          if (variantOf(app, other)) {
+            actions.push(el('button', { class: 'btn secondary', text: hyadeOSI18n.t('store.switch-to', 'Switch to {channel}', { channel: channelName(other) }), onclick: () => confirmEula(app, other) }));
+          }
+          actions.push(el('button', { class: 'btn danger', text: hyadeOSI18n.t('store.uninstall', 'Uninstall'), onclick: () => uninstall(app) }));
+        }
+      } else if (!state.canInstall) {
+        actions.push(el('button', { class: 'btn primary', disabled: true, text: hyadeOSI18n.t('store.admin-only', 'Ask an administrator'), title: hyadeOSI18n.t('store.admin-only-hint', 'Only administrators can install apps on this computer.') }));
+      } else {
+        actions.push(el('button', { class: 'btn primary', text: hyadeOSI18n.t('store.get', 'Get'), onclick: () => startInstall(app) }));
+      }
+      $('lpActions').replaceChildren(...actions);
+
+      // Facts
+      const rec = state.installed.get(app.id);
+      const ver = (inst && rec && rec.version) || (state.versions && state.versions[ch]) || variant.version;
+      $('factVersion').textContent = ver ? `v${ver}` : (state.versions ? '—' : '…');
+      $('factBuilds').textContent = (app.channels || ['stable']).map(channelName).join(' + ');
+      $('factDev').textContent = app.developer || '—';
+      const src = variant.repoUrl || app.repoUrl || '';
+      const m = src.match(/github(?:usercontent)?\.com\/([^/]+\/[^/]+)/);
+      $('factSource').replaceChildren(m
+        ? el('a', { href: src.replace(/\.git$/, ''), target: '_blank', rel: 'noopener', text: m[1].replace(/\.git$/, ''), title: src })
+        : '—');
+      // The category comes from the catalog or, failing that, from the app's own hyadeos.json.
+      const showCategory = id => { $('factCategory').textContent = (CATEGORIES[id] || CATEGORIES.other)(); };
+      if (CATEGORIES[app.category]) showCategory(app.category);
+      else {
+        $('factCategory').textContent = '—';
+        getManifest(variant.repoUrl ? variant : app).then(manifest => { if (state.current === app) showCategory(manifest && manifest.category); });
+      }
+    }
+
+    // ─────────── Screenshots ───────────
+    // The catalog's own list, else whatever the repo keeps in screenshots/.
+    async function loadShots(app, channel) {
+      const key = `${app.id}:${channel}`;
+      state.shotsKey = key;
+      state.shots = [];
+      $('lpShots').replaceChildren(el('div', { class: 'shot loading' }));
+      let list = [];
+      try {
+        list = (await api(`/api/store/screenshots?id=${encodeURIComponent(app.id)}&channel=${channel}`)).screenshots || [];
+      } catch (e) {}
+      if (state.shotsKey !== key) return;
+      state.shots = list;
+      $('lpShots').replaceChildren(...list.map((src, i) => {
+        const img = el('img', { src, alt: hyadeOSI18n.t('store.screenshot-n', 'Screenshot {n}', { n: i + 1 }), loading: 'lazy' });
+        const btn = el('button', { class: 'shot', type: 'button', onclick: () => openLightbox(i) }, img);
+        img.onerror = () => btn.remove();
+        return btn;
+      }));
+    }
+
+    let lightboxIndex = 0;
+    function openLightbox(i) {
+      if (!state.shots.length) return;
+      lightboxIndex = (i + state.shots.length) % state.shots.length;
+      $('lightboxImg').src = state.shots[lightboxIndex];
+      $('lightboxCount').textContent = state.shots.length > 1 ? `${lightboxIndex + 1} / ${state.shots.length}` : '';
+      $('lightbox').querySelectorAll('[data-lb=prev],[data-lb=next]').forEach(b => b.hidden = state.shots.length < 2);
+      $('lightbox').classList.add('open');
+    }
+    const closeLightbox = () => $('lightbox').classList.remove('open');
+    $('lightbox').addEventListener('click', e => {
+      const action = e.target.closest('[data-lb]')?.dataset.lb;
+      if (action === 'prev') openLightbox(lightboxIndex - 1);
+      else if (action === 'next') openLightbox(lightboxIndex + 1);
+      else if (action === 'close' || e.target === $('lightbox')) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (!$('lightbox').classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') openLightbox(lightboxIndex - 1);
+      else if (e.key === 'ArrowRight') openLightbox(lightboxIndex + 1);
+    });
+
+    // ─────────── Install flow: build → license → install ───────────
+    async function startInstall(app) {
+      if (!state.canInstall || state.busy.has(app.id)) return;
+      let channel = app.insidersOnly ? 'insiders' : 'stable';
+      if (state.sources.insiders && hasBoth(app)) {
+        channel = await chooseChannel(app);
+        if (!channel) return;
+      }
+      confirmEula(app, channel);
+    }
+
+    function chooseChannel(app) {
+      return new Promise(resolve => {
+        const overlay = $('channelOverlay');
+        const form = $('channelForm');
+        $('channelIntro').textContent = hyadeOSI18n.t('store.choose.intro', '{app} has a stable and an insider build. You can switch later.', { app: app.title });
+        form.channel.value = 'stable';
+        const fill = v => {
+          $('verStable').textContent = v && v.stable ? `v${v.stable}` : '';
+          $('verInsiders').textContent = v && v.insiders ? `v${v.insiders}` : '';
+        };
+        fill(state.current === app ? state.versions : null);
+        if (!(state.current === app && state.versions)) {
+          api(`/api/store/app-versions?id=${encodeURIComponent(app.id)}`).then(r => fill(r.versions)).catch(() => {});
+        }
+        const done = value => {
+          overlay.classList.remove('open');
+          form.onsubmit = null;
+          overlay.onclick = null;
+          document.removeEventListener('keydown', onKey);
+          resolve(value);
+        };
+        const onKey = e => { if (e.key === 'Escape') done(null); };
+        form.onsubmit = e => { e.preventDefault(); done(form.channel.value); };
+        overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-close]')) done(null); };
+        document.addEventListener('keydown', onKey);
+        overlay.classList.add('open');
+        form.querySelector('input:checked').focus();
+      });
+    }
+
+    async function confirmEula(app, channel) {
+      const variant = variantOf(app, channel) || { repoUrl: app.repoUrl, eula: app.eula };
+      let text = variant.eula || (channel === 'stable' ? app.eula : null);
+      if (!text) {
+        state.busy.add(app.id); rerender();
+        try { text = (await api('/api/store/eula', { repoUrl: variant.repoUrl })).eula; } catch (e) {}
+        state.busy.delete(app.id);
+      }
+      if (!text) return install(app, channel);
+
+      const overlay = $('eulaOverlay');
+      const appEl = el('strong', { style: 'color: var(--text)', text: app.title });
+      const devEl = el('span', { style: 'color: var(--sys-accent-text)', text: app.developer || hyadeOSI18n.t('store.eula.unknown-developer', 'Unknown developer') });
+      $('eulaIntro').replaceChildren(...t('store.eula.intro', 'Please review the terms for {app} by {developer}.')
+        .split(/(\{app\}|\{developer\})/).map(p => p === '{app}' ? appEl : p === '{developer}' ? devEl : p));
+      $('eulaBox').textContent = text;
+      $('eulaBox').scrollTop = 0;
+      rerender();
+
+      const close = () => { overlay.classList.remove('open'); overlay.onclick = null; $('eulaAccept').onclick = null; document.removeEventListener('keydown', onKey); };
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-close]')) close(); };
+      $('eulaAccept').onclick = () => { close(); install(app, channel); };
+      document.addEventListener('keydown', onKey);
+      overlay.classList.add('open');
+      $('eulaAccept').focus();
+    }
+
+    // ─────────── Permissions and categories (lib/app-manifest.js has the same lists) ───────────
+    const CATEGORIES = {
+      productivity: () => hyadeOSI18n.t("store.category.productivity", "Productivity"),
+      utilities: () => hyadeOSI18n.t("store.category.utilities", "Utilities"),
+      games: () => hyadeOSI18n.t("store.category.games", "Games"),
+      education: () => hyadeOSI18n.t("store.category.education", "Education"),
+      entertainment: () => hyadeOSI18n.t("store.category.entertainment", "Entertainment"),
+      social: () => hyadeOSI18n.t("store.category.social", "Social"),
+      graphics: () => hyadeOSI18n.t("store.category.graphics", "Graphics & Design"),
+      developer: () => hyadeOSI18n.t("store.category.developer", "Developer Tools"),
+      lifestyle: () => hyadeOSI18n.t("store.category.lifestyle", "Lifestyle"),
+      other: () => hyadeOSI18n.t("store.category.other", "Other")
+    };
+    const SDK_PERMISSIONS = {
+      notifications: ['notifications', 'low', () => hyadeOSI18n.t("store.sdkperm.notifications", "Show notifications")],
+      'files.documents': ['description', 'medium', () => hyadeOSI18n.t("store.sdkperm.files-documents", "Read and save files in your Documents folder")],
+      'files.pictures': ['photo_library', 'medium', () => hyadeOSI18n.t("store.sdkperm.files-pictures", "Read and save pictures in your Pictures folder")],
+      theme: ['palette', 'low', () => hyadeOSI18n.t("store.sdkperm.theme", "Follow your accent color and theme")],
+      storage: ['database', 'low', () => hyadeOSI18n.t("store.sdkperm.storage", "Keep its own data on this computer")],
+      'clipboard.write': ['content_paste', 'medium', () => hyadeOSI18n.t("store.sdkperm.clipboard-write", "Copy text to your clipboard")],
+      'open-url': ['open_in_browser', 'low', () => hyadeOSI18n.t("store.sdkperm.open-url", "Open web pages in the Browser")]
+    };
+    // The permissions an app can be asked about (notifications are always allowed).
+    const sdkPermissionIds = list => Array.isArray(list) ? Object.keys(SDK_PERMISSIONS).filter(id => id !== 'notifications' && list.includes(id)) : [];
+    // Same owners as the kernel's isolation rule (server.js, THIRD-PARTY APP ISOLATION).
+    function isTrustedRepo(repoUrl) {
+      const owner = String(repoUrl || '').match(/^https:\/\/(?:raw\.githubusercontent\.com|github\.com)\/([^/]+)\//i);
+      return !!owner && ['hyadeos', 'hyadeoss', 'mariowstech'].includes(owner[1].toLowerCase());
+    }
+    // hyadeos.json of an app, fetched through the kernel (cached there for an hour).
+    const manifests = new Map();
+    function getManifest(app) {
+      const repo = app && app.repoUrl;
+      if (!/^https:\/\/github\.com\//i.test(String(repo || ''))) return Promise.resolve(null);
+      if (!manifests.has(repo)) {
+        manifests.set(repo, fetch('/api/store/manifest?repo=' + encodeURIComponent(repo))
+          .then(r => r.json()).then(data => (data && data.success ? data.manifest : null)).catch(() => { manifests.delete(repo); return null; }));
+      }
+      return manifests.get(repo);
+    }
+
+    // One dialog for both uses. `chosen` (ids ticked at the start) -> resolves the ids left ticked, or null when cancelled.
+    function permissionDialog({ title, intro, confirm, ids, chosen, declared = ids, editable = true }) {
+      return new Promise(resolve => {
+        const overlay = $('permOverlay');
+        $('permTitle').textContent = title;
+        $('permIntro').textContent = intro;
+        $('permConfirm').textContent = confirm;
+        $('permConfirm').disabled = !editable;
+        const rows = ids.map(id => {
+          const [icon, risk, label] = SDK_PERMISSIONS[id];
+          const box = el('input', { type: 'checkbox', value: id, 'aria-label': label(), disabled: !editable });
+          box.checked = chosen.includes(id);
+          const note = declared.includes(id) ? (risk === 'medium' ? hyadeOSI18n.t('store.perm.medium', 'Touches your data') : '') : hyadeOSI18n.t('store.myapps.no-longer-asked', 'The app no longer asks for this.');
+          const row = el('label', { class: 'perm-row' + (risk === 'medium' ? ' medium' : '') },
+            el('span', { class: 'material-symbols-outlined', text: icon }),
+            el('div', {}, label(), note ? el('small', { text: note }) : null), box);
+          return row;
+        });
+        $('permList').replaceChildren(...rows);
+        const done = value => { overlay.classList.remove('open'); overlay.onclick = null; $('permConfirm').onclick = null; document.removeEventListener('keydown', onKey); resolve(value); };
+        const onKey = e => { if (e.key === 'Escape') done(null); };
+        overlay.onclick = e => { if (e.target === overlay || e.target.closest('[data-close]')) done(null); };
+        $('permConfirm').onclick = () => done([...$('permList').querySelectorAll('input:checked')].map(box => box.value));
+        document.addEventListener('keydown', onKey);
+        overlay.classList.add('open');
+        $('permConfirm').focus();
+      });
+    }
+
+    // Before installing an app from another developer: the user picks what it may do. The hyadeOS team's apps run with the system.
+    async function askInstallPermissions(app, variant) {
+      if (isTrustedRepo(variant.repoUrl)) return [];
+      const manifest = await getManifest(variant);
+      const ids = sdkPermissionIds(manifest && manifest.permissions);
+      if (!ids.length) return [];
+      return permissionDialog({
+        title: hyadeOSI18n.t('store.perm.approve-title', 'Allow these permissions?'),
+        intro: hyadeOSI18n.t('store.perm.approve-text', '{app} asks for these permissions. Untick what you do not want to allow: you can change it later in My apps.', { app: app.title || app.id }),
+        confirm: hyadeOSI18n.t('store.perm.install', 'Install'), ids, chosen: ids
+      });
+    }
+
+    // Installed apps from another developer: change what they may do.
+    async function managePermissions(appId) {
+      let info;
+      try { info = (await api('/api/store/app-permissions?appId=' + encodeURIComponent(appId))).app; } catch (e) { return; }
+      if (!info || info.trusted) return;
+      const ids = Object.keys(SDK_PERMISSIONS).filter(id => id !== 'notifications' && ((info.declared || []).includes(id) || (info.granted || []).includes(id)));
+      if (!ids.length) { $('installError').textContent = ''; return; }
+      const next = await permissionDialog({
+        title: hyadeOSI18n.t('store.perm.manage', 'Manage permissions'),
+        intro: info.title || appId, confirm: hyadeOSI18n.t('common.save', 'Save'), ids, chosen: info.granted || [], declared: info.declared || [], editable: state.canInstall
+      });
+      if (next === null) return;
+      try {
+        const r = await api('/api/store/app-permissions', { appId, grantedPermissions: next });
+        if (!r.success) throw new Error(r.error);
+        window.parent.postMessage({ type: 'app-permissions-changed', appId }, location.origin);
+      } catch (e) {
+        if (window.mDialog) mDialog.alert(hyadeOSI18n.t('store.error', 'Error: {error}', { error: e.message })); else console.warn(e);
+      }
+    }
+
+    async function install(app, channel) {
+      const variant = variantOf(app, channel) || { repoUrl: app.repoUrl };
+      state.busy.add(app.id);
+      $('installError').textContent = '';
+      rerender();
+      try {
+        const granted = await askInstallPermissions(app, variant);
+        if (granted === null) return; // cancelled: nothing is installed
+        const r = await api('/api/store/install', { appId: app.id, title: app.title, icon: app.icon, repoUrl: variant.repoUrl, channel, grantedPermissions: granted });
+        if (!r.success) throw new Error(r.error);
+        const wasInstalled = isInstalled(app.id);
+        state.installed.set(app.id, { ...(state.installed.get(app.id) || {}), appId: app.id, title: app.title, icon: app.icon, repoUrl: variant.repoUrl, channel, version: r.version || null });
+        state.updates = state.updates.filter(u => u.appId !== app.id);
+        if (!wasInstalled) {
+          window.parent.postMessage({ type: 'app-installed-live', app: { appId: app.id, title: app.title, icon: app.icon, url: `apps/${app.id}/index.html` } }, '*');
+        } else {
+          window.parent.postMessage({ type: 'app-updated-live', appId: app.id }, '*');
+        }
+      } catch (e) {
+        $('installError').textContent = hyadeOSI18n.t('store.error', 'Error: {error}', { error: e.message });
+      } finally {
+        state.busy.delete(app.id);
+        rerender();
+      }
+    }
+
+    async function uninstall(app) {
+      state.busy.add(app.id);
+      $('installError').textContent = '';
+      rerender();
+      try {
+        await api('/api/store/uninstall', { appId: app.id });
+        state.installed.delete(app.id);
+        state.updates = state.updates.filter(u => u.appId !== app.id);
+        window.parent.postMessage({ type: 'app-uninstalled-live', appId: app.id }, '*');
+      } catch (e) {
+        $('installError').textContent = hyadeOSI18n.t('store.error', 'Error: {error}', { error: e.message });
+      } finally {
+        state.busy.delete(app.id);
+        rerender();
+      }
+    }
+
+    // ─────────── Navigation ───────────
+    function switchView(view) {
+      if (view !== state.view) state.prevView = state.view;
+      state.view = view;
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${view}`));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+      $('navBack').disabled = view !== 'landpage';
+      $('main').scrollTop = 0;
+      rerender();
+    }
+
+    function rerender() {
+      renderUpdates();
+      if (state.view === 'home') renderHome();
+      else if (state.view === 'library') renderLibrary();
+      else if (state.view === 'landpage') renderLandpage();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(n => {
+      const go = () => { if (n.dataset.view === 'home') $('searchInput').value = ''; switchView(n.dataset.view); };
+      n.addEventListener('click', go);
+      n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    $('navBack').addEventListener('click', () => switchView(state.prevView && state.prevView !== 'landpage' ? state.prevView : 'home'));
+
+    let searchTimeout;
+    $('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => { if (state.view !== 'home') switchView('home'); else renderHome(); }, 150);
+    });
+
+    $('filterChips').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      state.filter = chip.dataset.filter;
+      document.querySelectorAll('#filterChips .chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+      renderHome();
+    });
+
+    $('btnCheckUpdates').addEventListener('click', checkUpdates);
+    $('btnUpdateAll').addEventListener('click', () => runUpdates(state.updates.map(u => u.appId)));
+
+    $('accountBtn').addEventListener('click', () => {
+      if (window.parent !== window) window.parent.postMessage({ type: 'open-settings-page', page: 'you' }, location.origin);
+    });
+
+    // ─────────── Sources ───────────
+    $('srcInsiders').addEventListener('change', async e => {
+      const box = e.target;
+      const status = $('sourcesStatus');
+      box.disabled = true;
+      status.className = 'form-status';
+      status.textContent = hyadeOSI18n.t('store.settings.saving', 'Saving…');
+      try {
+        const r = await api('/api/store/sources', { insiders: box.checked });
+        state.sources = r;
+        status.textContent = '';
+        $('filterChips').hidden = !r.insiders;
+        if (!r.insiders) state.filter = 'all';
+        await loadCatalog();
+        rerender();
+      } catch (err) {
+        box.checked = !box.checked;
+        status.className = 'form-status err';
+        status.textContent = hyadeOSI18n.t('store.error', 'Error: {error}', { error: err.message });
+      } finally {
+        box.disabled = !state.canInstall;
+      }
+    });
+
+    $('btnUpdateCatalog').addEventListener('click', async () => {
+      const btn = $('btnUpdateCatalog');
+      const status = $('catalogStatus');
+      btn.disabled = true;
+      btn.textContent = hyadeOSI18n.t('store.settings.updating', 'Refreshing…');
+      try {
+        const r = await api('/api/store/update');
+        status.textContent = r.addedCount
+          ? hyadeOSI18n.t('store.settings.catalog-updated', 'Refreshed. {count} new apps.', { count: r.addedCount })
+          : hyadeOSI18n.t('store.settings.catalog-current', 'Refreshed. No new apps.');
+        await loadCatalog();
+        rerender();
+      } catch (e) {
+        status.textContent = hyadeOSI18n.t('store.settings.catalog-failed', 'Could not reach the catalog. Showing the saved copy.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = hyadeOSI18n.t('store.settings.update-catalog', 'Refresh');
+      }
+    });
+
+    // ─────────── Submit ───────────
+    const pub = {
+      channel: 'stable',
+      touched: new Set(),   // fields the user typed in (we stop auto-filling those)
+      iconFile: null,
+      shots: [],            // uploaded screenshot files
+      autoShots: [],        // found in the repo's screenshots/ folder
+      autoFor: ''           // repo the autoShots belong to
+    };
+    const MAX_SHOTS = 8;
+    let shotLookup;
+
+    // Screenshots from the repository, looked up a moment after the link stops changing.
+    function lookupRepoShots() {
+      clearTimeout(shotLookup);
+      const info = parseRepo($('pubRepo').value);
+      const repo = info && info.git ? info.git : '';
+      if (repo === pub.autoFor) return;
+      pub.autoFor = repo;
+      pub.autoShots = [];
+      pub.lookingUp = !!repo;
+      renderShotPicker();
+      if (!repo) return;
+      shotLookup = setTimeout(async () => {
+        let list = [];
+        try { list = (await api(`/api/store/screenshots?repoUrl=${encodeURIComponent(repo)}`)).screenshots || []; } catch (e) {}
+        if (pub.autoFor !== repo) return;
+        pub.autoShots = list;
+        pub.lookingUp = false;
+        updatePreview();
+      }, 500);
+    }
+
+    function renderShotPicker() {
+      const urls = pub.shots.map(f => f._url || (f._url = URL.createObjectURL(f)));
+      const own = urls.map((src, i) => el('div', { class: 'thumb' }, el('img', { src, alt: '' }),
+        el('button', { class: 'remove', type: 'button', title: hyadeOSI18n.t('store.publish.remove', 'Remove'), text: '×', onclick: () => {
+          URL.revokeObjectURL(pub.shots[i]._url); pub.shots.splice(i, 1); updatePreview();
+        } })));
+      const auto = pub.shots.length ? [] : pub.autoShots.map(src => el('div', { class: 'thumb auto' }, el('img', { src, alt: '', loading: 'lazy' })));
+      const add = pub.shots.length < MAX_SHOTS
+        ? [el('button', { class: 'thumb-add', type: 'button', onclick: () => $('pubShotFiles').click() },
+            el('span', { class: 'material-symbols-outlined', text: 'add_photo_alternate' }), hyadeOSI18n.t('store.publish.add-shots', 'Add'))]
+        : [];
+      $('pubShots').replaceChildren(...own, ...auto, ...add);
+      $('pubShotsHint').textContent = pub.shots.length
+        ? hyadeOSI18n.t('store.publish.shots-uploaded', '{count} of {max}. These replace the repository’s screenshots.', { count: pub.shots.length, max: MAX_SHOTS })
+        : pub.lookingUp ? hyadeOSI18n.t('store.publish.shots-looking', 'Looking in the repository…')
+        : pub.autoShots.length ? hyadeOSI18n.t('store.publish.shots-found', 'Found {count} in the repository’s screenshots/ folder. Used automatically.', { count: pub.autoShots.length })
+        : hyadeOSI18n.t('store.publish.shots-hint', 'Add images, or put them in a screenshots/ folder in your repository and they are picked up automatically.');
+    }
+
+    $('pubShotFiles').addEventListener('change', e => {
+      pub.shots.push(...[...e.target.files].slice(0, MAX_SHOTS - pub.shots.length));
+      e.target.value = '';
+      updatePreview();
+    });
+
+    // The catalog entry as the official store-catalog JSON expects it.
+    function catalogEntry() {
+      const info = parseRepo($('pubRepo').value);
+      const repoUrl = info && info.git ? info.git : $('pubRepo').value.trim();
+      const entry = {
+        id: $('pubId').value.trim(),
+        title: $('pubTitle').value.trim(),
+        developer: $('pubDev').value.trim(),
+        desc: $('pubDesc').value.trim(),
+        repoUrl,
+        icon: $('pubIconText').value.trim() || (info && info.icon) || '📦'
+      };
+      const eula = $('pubEula').value.trim();
+      if (eula) entry.eula = eula;
+      return entry;
+    }
+
+    const catalogFile = () => pub.channel === 'insiders' ? 'store-catalog-insiders.json' : 'store-catalog.json';
+    // The stable catalog lives in hyadeOSS/store; the insiders list is still in hyadeOSS/store-catalog.
+    const catalogRepo = () => pub.channel === 'insiders' ? 'store-catalog' : 'store';
+
+    function renderShare() {
+      const json = JSON.stringify(catalogEntry(), null, 2);
+      $('jsonPreview').textContent = json;
+      $('lnkPullRequest').href = `https://github.com/hyadeOSS/${catalogRepo()}/edit/main/${catalogFile()}`;
+      $('lnkPullRequestHint').textContent = hyadeOSI18n.t('store.share.pr-hint', 'Add it to {file} in hyadeOSS/{repo}.', { file: catalogFile(), repo: catalogRepo() });
+      $('shareNote').hidden = !(pub.iconFile || pub.shots.length);
+      return json;
+    }
+
+    $('btnCopyJson').addEventListener('click', async () => {
+      const btn = $('btnCopyJson');
+      if (!validatePublish()) return;
+      const json = renderShare();
+      try { await navigator.clipboard.writeText(json); }
+      catch (e) {
+        const r = document.createRange(); r.selectNodeContents($('jsonPreview'));
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges();
+      }
+      btn.textContent = hyadeOSI18n.t('store.share.copied', 'Copied');
+      setTimeout(() => { btn.textContent = hyadeOSI18n.t('store.share.copy', 'Copy JSON'); }, 1600);
+    });
+
+    $('btnSaveJson').addEventListener('click', () => {
+      if (!validatePublish()) return;
+      const blob = new Blob([renderShare() + '\n'], { type: 'application/json' });
+      const a = el('a', { href: URL.createObjectURL(blob), download: `${$('pubId').value.trim() || 'app'}.json` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    function parseRepo(url) {
+      const m = String(url).trim().match(/^https:\/\/(?:www\.)?github\.com\/([^/\s]+)\/([^/\s?#]+?)(?:\.git)?\/?$/i);
+      if (m) return { owner: m[1], repo: m[2], icon: `https://raw.githubusercontent.com/${m[1]}/${m[2]}/main/icon.png`, git: `https://github.com/${m[1]}/${m[2]}.git` };
+      const raw = String(url).trim().match(/^https:\/\/(?:raw\.githubusercontent\.com|github\.com)\/([^/\s]+)\/([^/\s]+)\/.*?([^/\s]+)\.html?$/i);
+      if (raw) return { owner: raw[1], repo: raw[3], raw: true };
+      return null;
+    }
+
+    const slug = s => String(s).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+    const titleCase = s => String(s).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
+
+    function setAuto(id, value) {
+      if (!pub.touched.has(id)) $(id).value = value;
+    }
+
+    function onRepoInput() {
+      lookupRepoShots();
+      const info = parseRepo($('pubRepo').value);
+      if (!info) return updatePreview();
+      setAuto('pubTitle', titleCase(info.repo));
+      setAuto('pubDev', info.owner);
+      setAuto('pubId', slug(info.repo));
+      updatePreview();
+    }
+
+    function currentIcon() {
+      if (pub.iconFile) return URL.createObjectURL(pub.iconFile);
+      const emoji = $('pubIconText').value.trim();
+      if (emoji) return emoji;
+      const info = parseRepo($('pubRepo').value);
+      return info && info.icon ? info.icon : '📦';
+    }
+
+    function updatePreview() {
+      const icon = currentIcon();
+      ['pubIconPreview', 'prevIcon'].forEach(id => $(id).replaceWith(Object.assign(iconNode(icon), { id })));
+      $('prevTitle').textContent = $('pubTitle').value.trim() || hyadeOSI18n.t('store.publish.app-name', 'Name');
+      $('prevDev').textContent = $('pubDev').value.trim() || hyadeOSI18n.t('store.publish.developer', 'Developer');
+      $('prevDesc').textContent = $('pubDesc').value.trim();
+      const firstShot = pub.shots.length ? pub.shots[0]._url || (pub.shots[0]._url = URL.createObjectURL(pub.shots[0])) : pub.autoShots[0];
+      $('prevShot').hidden = !firstShot;
+      if (firstShot && $('prevShot').getAttribute('src') !== firstShot) $('prevShot').src = firstShot;
+      renderShotPicker();
+      renderShare();
+      $('prevBadge').replaceChildren(pub.channel === 'insiders' ? insiderBadge() : '');
+      const exists = state.catalog.find(a => a.id === $('pubId').value.trim());
+      $('pubChannelHint').textContent = pub.channel === 'insiders'
+        ? (exists && !exists.insidersOnly
+            ? hyadeOSI18n.t('store.publish.channel-variant', 'Adds an insider build next to the stable “{app}”.', { app: exists.title })
+            : hyadeOSI18n.t('store.publish.channel-insider', 'Only people with the Insider source on will see it.'))
+        : hyadeOSI18n.t('store.publish.channel-stable', 'Everyone sees it.');
+    }
+
+    function setFieldError(name, msg) {
+      const field = document.querySelector(`.field[data-field="${name}"]`);
+      if (!field) return;
+      field.classList.toggle('invalid', !!msg);
+      field.querySelector('.field-error').textContent = msg || '';
+      if (msg && name === 'id') $('pubMore').open = true;
+    }
+
+    function validatePublish() {
+      const v = {
+        repoUrl: $('pubRepo').value.trim(),
+        title: $('pubTitle').value.trim(),
+        developer: $('pubDev').value.trim(),
+        desc: $('pubDesc').value.trim(),
+        id: $('pubId').value.trim()
+      };
+      const errors = {};
+      if (!v.repoUrl) errors.repoUrl = hyadeOSI18n.t('store.publish.err-repo-empty', 'Paste the repository link.');
+      else if (!parseRepo(v.repoUrl)) errors.repoUrl = hyadeOSI18n.t('store.publish.err-repo', 'Use https://github.com/owner/repo or a raw .html link.');
+      if (!v.title) errors.title = hyadeOSI18n.t('store.publish.err-required', 'Required.');
+      if (!v.developer) errors.developer = hyadeOSI18n.t('store.publish.err-required', 'Required.');
+      if (!v.desc) errors.desc = hyadeOSI18n.t('store.publish.err-desc', 'Say in a sentence what the app does.');
+      if (!v.id) errors.id = hyadeOSI18n.t('store.publish.err-required', 'Required.');
+      else if (!/^[a-zA-Z0-9_-]+$/.test(v.id)) errors.id = hyadeOSI18n.t('store.publish.err-id', 'Only letters, digits, - and _.');
+      ['repoUrl', 'title', 'developer', 'desc', 'id'].forEach(k => setFieldError(k, errors[k]));
+      return Object.keys(errors).length ? null : v;
+    }
+
+    ['pubTitle', 'pubDev', 'pubId'].forEach(id => $(id).addEventListener('input', () => { pub.touched.add(id); updatePreview(); }));
+    $('pubEula').addEventListener('input', renderShare);
+    $('pubRepo').addEventListener('input', onRepoInput);
+    $('pubDesc').addEventListener('input', updatePreview);
+    $('pubIconText').addEventListener('input', () => { pub.iconFile = null; $('pubIconFile').value = ''; updatePreview(); });
+    $('pubIconPick').addEventListener('click', () => $('pubIconFile').click());
+    $('pubIconFile').addEventListener('change', e => {
+      pub.iconFile = e.target.files[0] || null;
+      if (pub.iconFile) $('pubIconText').value = '';
+      updatePreview();
+    });
+    $('pubChannel').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      pub.channel = b.dataset.channel;
+      $('pubChannel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      updatePreview();
+    });
+
+    $('publishForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = $('publishStatus');
+      status.className = 'form-status';
+      status.textContent = '';
+      const v = validatePublish();
+      if (!v) return;
+
+      const info = parseRepo(v.repoUrl);
+      const fd = new FormData();
+      fd.append('id', v.id);
+      fd.append('title', v.title);
+      fd.append('developer', v.developer);
+      fd.append('desc', v.desc);
+      fd.append('repoUrl', info && info.git ? info.git : v.repoUrl);
+      fd.append('channel', pub.channel);
+      const eula = $('pubEula').value.trim();
+      if (eula) fd.append('eula', eula);
+      if (pub.iconFile) fd.append('iconFile', pub.iconFile);
+      else if ($('pubIconText').value.trim()) fd.append('icon', $('pubIconText').value.trim());
+      pub.shots.forEach(file => fd.append('screenshotFiles', file));
+
+      const btn = $('btnPublish');
+      btn.disabled = true;
+      status.textContent = hyadeOSI18n.t('store.publish.publishing', 'Adding…');
+      try {
+        const res = await fetch('/api/store/publish', { method: 'POST', body: fd });
+        const r = await res.json().catch(() => ({}));
+        if (!r.success) {
+          if (r.field) { setFieldError(r.field, r.error); status.textContent = ''; return; }
+          throw new Error(r.error || `HTTP ${res.status}`);
+        }
+        status.className = 'form-status ok';
+        status.textContent = hyadeOSI18n.t('store.publish.success', 'Added.');
+        $('publishForm').reset();
+        pub.touched.clear(); pub.iconFile = null;
+        pub.shots.forEach(f => f._url && URL.revokeObjectURL(f._url));
+        pub.shots = []; pub.autoShots = []; pub.autoFor = '';
+        await loadCatalog();
+        updatePreview();
+        const added = state.catalog.find(a => a.id === v.id);
+        if (added) setTimeout(() => openLandpage(v.id), 600);
+        else status.textContent = hyadeOSI18n.t('store.publish.success-hidden', 'Added to the Insider catalog. Turn on the Insider source in Sources to see it.');
+      } catch (err) {
+        status.className = 'form-status err';
+        status.textContent = hyadeOSI18n.t('store.error', 'Error: {error}', { error: err.message });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ─────────── Start ───────────
+    async function init() {
+      $('appGrid').replaceChildren(...skeleton());
+      fetch('/api/users/me', { cache: 'no-store' }).then(r => r.json()).then(({ user }) => {
+        state.canInstall = !user || !!user.admin;
+        $('srcInsiders').disabled = !state.canInstall;
+        rerender();
+      }).catch(() => {});
+      await Promise.all([loadInstalled(), loadSources()]);
+      await loadCatalog();
+      rerender();
+      updatePreview();
+      checkUpdates();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

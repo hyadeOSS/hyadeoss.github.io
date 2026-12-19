@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyadeOS demo online</title>
+<meta name="description" content="Try the HyadeOS desktop in your browser. Your files and settings stay on your computer.">
+<meta property="og:title" content="HyadeOS demo online">
+<meta property="og:description" content="Try the HyadeOS desktop in your browser. Your files and settings stay on your computer.">
+<meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
+<meta property="og:url" content="https://hyadeoss.github.io/demo/">
+<link rel="canonical" href="https://hyadeoss.github.io/demo/">
+<link rel="icon" href="../reveal/hyadeos-logo.svg">
+<link rel="stylesheet" href="../reveal/fonts/fonts.css">
+<style>
+  :root { --bg:#07050f; --panel:#0e0a1c; --ink:#f4f1fb; --soft:#c9c3dc; --line:#3a3159; --cyan:#00d4ff; color-scheme:dark; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--bg); color:var(--ink); font-family:'Bricolage Grotesque',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { display:flex; flex-direction:column; height:100vh; height:100svh; overflow:hidden; }
+  header { flex:none; display:flex; align-items:center; gap:14px; padding:8px clamp(12px,2vw,24px); background:var(--bg); border-bottom:1px solid var(--line); min-height:52px; }
+  .logo { display:block; height:26px; flex:none; }
+  .logo img { height:26px; width:auto; display:block; }
+  .note { flex:1; min-width:0; color:var(--soft); font-weight:500; font-size:.95rem; line-height:1.3; }
+  .note b { color:var(--ink); font-weight:600; }
+  .acts { display:flex; gap:8px; flex:none; }
+  button, .btn { font:600 .9rem 'Bricolage Grotesque',system-ui,sans-serif; min-height:38px; padding:6px 14px; border-radius:10px; border:1.5px solid var(--ink); background:none; color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; white-space:nowrap; }
+  button:hover, .btn:hover { background:rgba(255,255,255,.1); }
+  button.primary { background:var(--ink); color:var(--bg); }
+  :focus-visible { outline:3px solid var(--cyan); outline-offset:3px; }
+  main { flex:1; min-height:0; position:relative; background:#000; }
+  iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+  .msg { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; }
+  .msg div { max-width:46ch; }
+  .msg h1 { font-size:clamp(1.5rem,4vw,2.2rem); font-weight:800; letter-spacing:-.025em; line-height:1.1; }
+  .msg p { margin-top:14px; color:var(--soft); font-weight:500; line-height:1.5; }
+  .msg .btn { margin-top:20px; }
+  [hidden] { display:none !important; }
+  @media (max-width:700px) { .note .long { display:none; } header { gap:10px; } }
+  @media (max-width:480px) { .note { display:none; } .acts { margin-left:auto; } }
+  /* phone held upright: turn the page sideways so the desktop gets a landscape screen */
+  @media (orientation:portrait) and (max-width:600px) {
+    html { overflow:hidden; }
+    body { position:fixed; top:0; left:0; width:100vh; width:100dvh; height:100vw; height:100dvw; transform-origin:top left; transform:translateX(100vw) rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="../" aria-label="HyadeOS"><img src="../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
+  <p class="note"><b data-en="Online demo." data-it="Demo online."></b> <span class="long" data-en="This is the real desktop. Your files, notes and settings stay in this browser; only the Store loads its app icons from GitHub." data-it="È il desktop vero. File, note e impostazioni restano in questo browser; solo lo Store carica da GitHub le icone delle app."></span></p>
+  <div class="acts">
+    <button type="button" id="reset" data-en="Reset" data-it="Azzera"></button>
+    <button type="button" id="lang" aria-label="Language">IT</button>
+    <a class="btn primary" href="../get/index.html" data-en="Download" data-it="Scarica"></a>
+  </div>
+</header>
+<main id="stage">
+  <div class="msg" id="loading"><div><h1 data-en="Starting HyadeOS…" data-it="Avvio di HyadeOS…"></h1></div></div>
+  <div class="msg" id="nosw" hidden><div>
+    <h1 data-en="This browser can't run the demo." data-it="Questo browser non può avviare la demo."></h1>
+    <p data-en="The demo needs service workers and local storage. Private windows and some privacy settings turn them off. Try a normal window, or download HyadeOS." data-it="La demo usa service worker e archiviazione locale. Le finestre private e alcune impostazioni di privacy li disattivano. Prova una finestra normale, oppure scarica HyadeOS."></p>
+    <a class="btn primary" href="../get/index.html" data-en="Download" data-it="Scarica"></a>
+  </div></div>
+</main>
+<script>
+(function () {
+  var lang = 'en';
+  // one small cookie: language and "seen". The files, notes and calendar are in this browser's storage (IndexedDB).
+  function readCookie() { var m = document.cookie.match(/(?:^|; )hyadeos_demo=([^;]*)/); return m ? decodeURIComponent(m[1]) : ''; }
+  function writeCookie() { try { document.cookie = 'hyadeos_demo=' + encodeURIComponent('lang=' + lang + '&seen=1') + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {} }
+  var c = readCookie(), cl = /lang=(en|it)/.exec(c);
+  try { lang = localStorage.getItem('hyadeosSiteLang') || (cl && cl[1]) || (/^it/i.test(navigator.language || '') ? 'it' : 'en'); } catch (e) { lang = (cl && cl[1]) || 'en'; }
+  if (lang !== 'it') lang = 'en';
+
+  function apply() {
+    document.documentElement.lang = lang;
+    [].forEach.call(document.querySelectorAll('[data-en]'), function (el) { el.textContent = el.getAttribute('data-' + lang); });
+    document.getElementById('lang').textContent = lang === 'en' ? 'IT' : 'EN';
+    writeCookie();
+  }
+  document.getElementById('lang').addEventListener('click', function () {
+    lang = lang === 'en' ? 'it' : 'en';
+    try { localStorage.setItem('hyadeosSiteLang', lang); } catch (e) {}
+    apply();
+    if (frame) start();
+  });
+  apply();
+
+  var stage = document.getElementById('stage'), frame = null;
+  function fail() { document.getElementById('loading').hidden = true; document.getElementById('nosw').hidden = false; }
+  // tell the demo kernel which language to speak (the desktop reads it when it starts)
+  function sendLang() {
+    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sw) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var ch = new MessageChannel(), t = setTimeout(resolve, 1500);
+      ch.port1.onmessage = function () { clearTimeout(t); resolve(); };
+      sw.postMessage({ lang: lang }, [ch.port2]);
+    });
+  }
+  function start() {
+    sendLang().then(mount);
+  }
+  function mount() {
+    if (frame) frame.remove();
+    frame = document.createElement('iframe');
+    frame.title = 'HyadeOS';
+    frame.allow = 'fullscreen; clipboard-read; clipboard-write';
+    frame.addEventListener('load', function () { document.getElementById('loading').hidden = true; });
+    frame.src = '/desktop/com.hyadeos.desktop.html';
+    stage.appendChild(frame);
+  }
+  function whenControlled() {
+    return new Promise(function (resolve, reject) {
+      if (navigator.serviceWorker.controller) return resolve();
+      var done = false, t = setTimeout(function () { if (!done) reject(new Error('timeout')); }, 8000);
+      navigator.serviceWorker.addEventListener('controllerchange', function () { if (!done) { done = true; clearTimeout(t); resolve(); } });
+    });
+  }
+  if (!('serviceWorker' in navigator) || !window.indexedDB) { fail(); return; }
+  navigator.serviceWorker.register('/demo-sw.js', { scope: '/' })
+    .then(function () { return navigator.serviceWorker.ready; })
+    .then(whenControlled)
+    .then(start)
+    .catch(fail);
+
+  document.getElementById('reset').addEventListener('click', function () {
+    var q = lang === 'it' ? 'Azzerare la demo? File, note e impostazioni di questo browser verranno cancellati.' : 'Reset the demo? Files, notes and settings in this browser will be deleted.';
+    if (!confirm(q)) return;
+    function after() {
+      try { var keep = localStorage.getItem('hyadeosSiteLang'); localStorage.clear(); if (keep) localStorage.setItem('hyadeosSiteLang', keep); sessionStorage.clear(); } catch (e) {}
+      start();
+    }
+    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sw) return after();
+    var timer = setTimeout(after, 3000);
+    navigator.serviceWorker.addEventListener('message', function once(e) { if (e.data === 'reset-done') { clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', once); after(); } });
+    sw.postMessage('reset');
+  });
+})();
+try { addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once); if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); }); } catch (e) {}
+</script>
+</body>
+</html>
