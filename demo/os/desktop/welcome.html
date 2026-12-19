@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="/desktop/assets/i18n-data.js"></script>
+    <script src="/desktop/assets/i18n.js"></script>
+    <script src="/desktop/assets/hyadeos-dialogs.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="/desktop/assets/fonts/fonts.css" rel="stylesheet">
+    <link href="/desktop/assets/setup.css" rel="stylesheet">
+    <title data-i18n="setup.title">hyadeOS Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .anim-container {
+            position: fixed;
+            inset: 0;
+        }
+
+        /* The three stars of the logo, which shatter into the swirl at the start */
+        #stars-container {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            translate: -50% -50%;
+            width: min(24vw, 144px);
+            height: min(24vw, 144px);
+            z-index: 5;
+        }
+
+        .star-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: center center;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease;
+        }
+
+        .dissolve {
+            transform: scale(1.1) !important;
+            opacity: 0 !important;
+        }
+
+        /* The swirl of small stars is drawn on one canvas (one surface, even with hundreds of stars). */
+        #particles {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* The sky comes in when the swirl opens */
+        
+        .setup-welcome .setup-deep { opacity: 0; transition: opacity 2.6s ease; animation: none; }
+        .setup-welcome.reveal .setup-deep { opacity: 1; }
+
+        /* The middle: the logo gathers, then the greeting and a line under it */
+        .welcome-hero {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding-bottom: 6vh;
+            pointer-events: none;
+        }
+
+        #welcome-logo {
+            width: min(26vw, 140px);
+            height: auto;
+            overflow: visible;
+            margin-bottom: 10px;
+        }
+
+        #welcome-logo .piece { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; }
+        #welcome-logo.show .piece { animation: pieceIn 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--late, 0s) both; }
+        @keyframes pieceIn { from { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(0.15); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
+
+        .text-overlay {
+            position: relative;
+            width: min(92vw, 760px);
+            height: clamp(4rem, 11vw, 6rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .text-overlay.show { opacity: 1; transform: translateY(0); }
+
+        /* The greeting: it warps from one language to the next */
+        .text-word {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 50%;
+            font-size: clamp(2.8rem, 9vw, 5rem);
+            font-weight: 300;
+            letter-spacing: 0.03em;
+            background: linear-gradient(270deg, #a78bfa, #60a5fa, #34d3c6, #60a5fa, #a78bfa);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 3s linear infinite;
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        letter-spacing 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .word-enter { transform: translateY(-50%) scale(0.94); opacity: 0; letter-spacing: 0; }
+        .word-active { transform: translateY(-50%) scale(1); opacity: 1; letter-spacing: 0.03em; }
+        .word-leave { transform: translateY(-50%) scale(1.06); opacity: 0; letter-spacing: 0.08em; }
+
+        @keyframes shine { to { background-position: 200% center; } }
+        .lite .text-word { animation: none; }
+
+        #welcome-sub {
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            font-weight: 400;
+            color: var(--setup-ink-soft);
+            text-align: center;
+            max-width: min(88vw, 460px);
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1s ease 0.2s, transform 1s ease 0.2s;
+        }
+
+        #welcome-sub.show { opacity: 1; transform: none; }
+
+        /* The buttons come in last */
+        .setup-actions { opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 1s ease, transform 1s var(--setup-glide); }
+        .setup-actions.show { opacity: 1; transform: none; pointer-events: auto; }
+        .btn-restore svg { width: 20px; height: 20px; fill: currentColor; }
+    </style>
+</head>
+<body class="setup-page" data-welcome>
+
+    <div class="anim-container">
+        <!-- The three pieces of the logo, which shatter into the swirl -->
+        <div id="stars-container">
+            <svg id="star-1" class="star-layer" viewBox="0 0 459 449" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M72.9748 4.25183C75.5281 -1.41728 83.4575 -1.41728 86.0108 4.25183L106.728 50.2512C107.428 51.806 108.645 53.061 110.165 53.796L154.899 75.4297C160.347 78.0649 160.347 85.9423 154.899 88.5774L110.165 110.211C108.645 110.946 107.428 112.201 106.728 113.757L86.0108 159.756C83.4575 165.425 75.5281 165.425 72.9748 159.756L52.2574 113.757C51.5571 112.201 50.3404 110.946 48.8206 110.211L4.08662 88.5774C-1.36221 85.9423 -1.36221 78.0649 4.08662 75.4297L48.8206 53.796C50.3404 53.061 51.5571 51.806 52.2574 50.2512L72.9748 4.25183Z" fill="white"/>
+            </svg>
+            <svg id="star-2" class="star-layer" viewBox="0 0 459 449" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M98.1534 300.321C100.782 294.908 108.382 294.908 111.01 300.321L131.75 343.038C132.494 344.569 133.744 345.788 135.283 346.477L178.735 365.97C184.431 368.526 184.431 376.736 178.735 379.292L135.283 398.785C133.744 399.474 132.494 400.692 131.75 402.224L111.01 444.94C108.382 450.354 100.782 450.354 98.1534 444.94L77.4139 402.224C76.67 400.692 75.4196 399.474 73.8812 398.785L30.4288 379.292C24.7327 376.736 24.7328 368.526 30.4288 365.97L73.8812 346.477C75.4196 345.788 76.67 344.569 77.4139 343.038L98.1534 300.321Z" fill="white"/>
+            </svg>
+            <svg id="star-3" class="star-layer" viewBox="0 0 459 449" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M269.613 33.8688C275.108 21.4695 292.44 21.4695 297.935 33.8688L343.608 136.923C345.105 140.3 347.723 143.035 351.005 144.648L450.201 193.399C461.889 199.144 461.889 216.055 450.201 221.799L351.005 270.55C347.723 272.163 345.105 274.898 343.608 278.275L297.935 381.329C292.44 393.729 275.108 393.729 269.613 381.329L223.94 278.275C222.443 274.898 219.825 272.163 216.543 270.55L117.347 221.799C105.659 216.055 105.659 199.144 117.347 193.399L216.543 144.648C219.825 143.035 222.443 140.3 223.94 136.923L269.613 33.8688Z" fill="white"/>
+            </svg>
+        </div>
+
+        <canvas id="particles" aria-hidden="true"></canvas>
+
+        <div class="welcome-hero">
+            <svg id="welcome-logo" viewBox="0 0 459 449" aria-hidden="true"><path class="piece" style="--dx:-90px;--dy:-70px;--turn:-40deg;--late:0s" d="M72.9748 4.25183C75.5281 -1.41728 83.4575 -1.41728 86.0108 4.25183L106.728 50.2512C107.428 51.806 108.645 53.061 110.165 53.796L154.899 75.4297C160.347 78.0649 160.347 85.9423 154.899 88.5774L110.165 110.211C108.645 110.946 107.428 112.201 106.728 113.757L86.0108 159.756C83.4575 165.425 75.5281 165.425 72.9748 159.756L52.2574 113.757C51.5571 112.201 50.3404 110.946 48.8206 110.211L4.08662 88.5774C-1.36221 85.9423 -1.36221 78.0649 4.08662 75.4297L48.8206 53.796C50.3404 53.061 51.5571 51.806 52.2574 50.2512L72.9748 4.25183Z"/><path class="piece" style="--dx:60px;--dy:90px;--turn:35deg;--late:0.16s" d="M98.1534 300.321C100.782 294.908 108.382 294.908 111.01 300.321L131.75 343.038C132.494 344.569 133.744 345.788 135.283 346.477L178.735 365.97C184.431 368.526 184.431 376.736 178.735 379.292L135.283 398.785C133.744 399.474 132.494 400.692 131.75 402.224L111.01 444.94C108.382 450.354 100.782 450.354 98.1534 444.94L77.4139 402.224C76.67 400.692 75.4196 399.474 73.8812 398.785L30.4288 379.292C24.7327 376.736 24.7328 368.526 30.4288 365.97L73.8812 346.477C75.4196 345.788 76.67 344.569 77.4139 343.038L98.1534 300.321Z"/><path class="piece" style="--dx:110px;--dy:-50px;--turn:28deg;--late:0.32s" d="M269.613 33.8688C275.108 21.4695 292.44 21.4695 297.935 33.8688L343.608 136.923C345.105 140.3 347.723 143.035 351.005 144.648L450.201 193.399C461.889 199.144 461.889 216.055 450.201 221.799L351.005 270.55C347.723 272.163 345.105 274.898 343.608 278.275L297.935 381.329C292.44 393.729 275.108 393.729 269.613 381.329L223.94 278.275C222.443 274.898 219.825 272.163 216.543 270.55L117.347 221.799C105.659 216.055 105.659 199.144 117.347 193.399L216.543 144.648C219.825 143.035 222.443 140.3 223.94 136.923L269.613 33.8688Z"/></svg>
+            <div id="text-new-container" class="text-overlay" aria-live="polite">
+                <div class="text-word word-active">Hello</div>
+            </div>
+            <p id="welcome-sub" data-i18n="setup.welcome.subtitle">Let's set up your computer in a few steps.</p>
+        </div>
+    </div>
+
+    <div class="setup-actions" id="welcome-actions">
+        <button type="button" class="setup-back btn-restore" onclick="document.getElementById('backup-upload').click()">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            <span data-i18n="setup.welcome.restore-backup">Restore Backup</span>
+        </button>
+        <a href="/desktop/license.html" class="setup-next btn-link">
+            <span data-i18n="setup.welcome.start">Get started</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </a>
+    </div>
+    <input type="file" id="backup-upload" accept=".json" style="display: none;" onchange="importBackup(event)">
+
+    <script src="/desktop/assets/setup.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // A computer without a graphics card (a VM, for example): fewer stars, no looping effects.
+            // "hyadeosGpu" is written by i18n.js; "hyadeosLite" by this page after it has measured the frames.
+            const store = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+            // The intro is skipped only on a real request for less motion, not on the automatic one of such computers.
+            const a11y = window.hyadeOSA11y && hyadeOSA11y.effective();
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && !(a11y && a11y.reduceMotionAuto);
+            let lite = store('hyadeosGpu') === 'soft' || store('hyadeosLite') === '1';
+            const setLite = () => {
+                lite = true;
+                document.documentElement.classList.add('lite');
+                try { localStorage.setItem('hyadeosLite', '1'); } catch (e) {}
+            };
+            if (lite) document.documentElement.classList.add('lite');
+
+            const R = 320;
+            const FULL_COUNT = 640;
+            let count = lite ? Math.round(FULL_COUNT * 0.55) : FULL_COUNT;
+
+            const starPaths = [
+                "M72.9748 4.25183C75.5281 -1.41728 83.4575 -1.41728 86.0108 4.25183L106.728 50.2512C107.428 51.806 108.645 53.061 110.165 53.796L154.899 75.4297C160.347 78.0649 160.347 85.9423 154.899 88.5774L110.165 110.211C108.645 110.946 107.428 112.201 106.728 113.757L86.0108 159.756C83.4575 165.425 75.5281 165.425 72.9748 159.756L52.2574 113.757C51.5571 112.201 50.3404 110.946 48.8206 110.211L4.08662 88.5774C-1.36221 85.9423 -1.36221 78.0649 4.08662 75.4297L48.8206 53.796C50.3404 53.061 51.5571 51.806 52.2574 50.2512L72.9748 4.25183Z",
+                "M98.1534 300.321C100.782 294.908 108.382 294.908 111.01 300.321L131.75 343.038C132.494 344.569 133.744 345.788 135.283 346.477L178.735 365.97C184.431 368.526 184.431 376.736 178.735 379.292L135.283 398.785C133.744 399.474 132.494 400.692 131.75 402.224L111.01 444.94C108.382 450.354 100.782 450.354 98.1534 444.94L77.4139 402.224C76.67 400.692 75.4196 399.474 73.8812 398.785L30.4288 379.292C24.7327 376.736 24.7328 368.526 30.4288 365.97L73.8812 346.477C75.4196 345.788 76.67 344.569 77.4139 343.038L98.1534 300.321Z",
+                "M269.613 33.8688C275.108 21.4695 292.44 21.4695 297.935 33.8688L343.608 136.923C345.105 140.3 347.723 143.035 351.005 144.648L450.201 193.399C461.889 199.144 461.889 216.055 450.201 221.799L351.005 270.55C347.723 272.163 345.105 274.898 343.608 278.275L297.935 381.329C292.44 393.729 275.108 393.729 269.613 381.329L223.94 278.275C222.443 274.898 219.825 272.163 216.543 270.55L117.347 221.799C105.659 216.055 105.659 199.144 117.347 193.399L216.543 144.648C219.825 143.035 222.443 140.3 223.94 136.923L269.613 33.8688Z"
+            ];
+
+            const startOffsets = [
+                { x: -30, y: -30 },
+                { x: -15, y: 35 },
+                { x: 35, y: -5 }
+            ];
+
+            // cubic-bezier(x1, y1, x2, y2) as in CSS
+            function bezier(x1, y1, x2, y2) {
+                const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+                const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+                const X = t => ((ax * t + bx) * t + cx) * t;
+                const Y = t => ((ay * t + by) * t + cy) * t;
+                return x => {
+                    if (x <= 0) return 0;
+                    if (x >= 1) return 1;
+                    let lo = 0, hi = 1, t = x;
+                    for (let n = 0; n < 24; n++) {
+                        const v = X(t);
+                        if (Math.abs(v - x) < 1e-4) break;
+                        if (v < x) lo = t; else hi = t;
+                        t = (lo + hi) / 2;
+                    }
+                    return Y(t);
+                };
+            }
+            const easeShatter = bezier(0.25, 1, 0.5, 1);
+            const easeFade = bezier(0.42, 0, 1, 1);
+            const easeBurst = bezier(0.1, 0.8, 0.2, 1);
+            const easeOut = bezier(0, 0, 0.58, 1);
+            const clamp01 = v => Math.max(0, Math.min(1, v));
+
+            // The swirl: one canvas as big as the window.
+            const canvas = document.getElementById('particles');
+            const ctx = canvas.getContext('2d');
+            const SHATTER_AT = [500, 1100, 1700];
+            const BURST_AT = 4300, END_AT = 5600;
+            let dpr = 1, width = 0, height = 0;
+            const sprites = [];
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5);
+                width = innerWidth; height = innerHeight;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+            }
+
+            // Each piece of the star in two colours, drawn once; every particle is then one drawImage.
+            function makeSprites() {
+                const size = Math.ceil(15 * Math.min(window.devicePixelRatio || 1, 1.5)) * 2;
+                starPaths.forEach((d, group) => {
+                    sprites[group] = ['#ffffff', 'rgba(170, 190, 255, 0.3)'].map(fill => {
+                        const c = document.createElement('canvas');
+                        c.width = c.height = size;
+                        const g = c.getContext('2d');
+                        g.setTransform(size / 459, 0, 0, size / 449, 0, 0);
+                        g.fillStyle = fill;
+                        g.fill(new Path2D(d));
+                        return c;
+                    });
+                });
+            }
+
+            const particles = [];
+            for (let i = 0; i < FULL_COUNT; i++) {
+                let x, y, r2;
+                do {
+                    x = (Math.random() * 2 - 1);
+                    y = (Math.random() * 2 - 1);
+                    r2 = x * x + y * y;
+                } while (r2 > 1);
+                const dTop2 = x * x + (y + 0.5) * (y + 0.5);
+                const dBot2 = x * x + (y - 0.5) * (y - 0.5);
+                let isWhite;
+                if (dTop2 <= 0.025) isWhite = true;
+                else if (dBot2 <= 0.025) isWhite = false;
+                else if (dTop2 <= 0.25) isWhite = false;
+                else if (dBot2 <= 0.25) isWhite = true;
+                else isWhite = x <= 0;
+                const group = i % 3;
+                particles.push({
+                    group, white: isWhite, tx: x * R, ty: y * R,
+                    delay: Math.random() * 300,
+                    burst: 4 + Math.random() * 2,
+                });
+            }
+
+            let running = false;
+            let startTime = 0;
+            const frames = [];
+
+            function frame(now) {
+                if (!running) return;
+                const t = now - startTime;
+                frames.push(now);
+                // After a second and a half, look at the frames per second: too few, and the light mode takes over.
+                if (!lite && t > 1500 && frames.length > 3) {
+                    const fps = (frames.length - 1) * 1000 / (frames[frames.length - 1] - frames[0]);
+                    if (fps < 30) { setLite(); count = Math.round(FULL_COUNT * 0.55); resize(); }
+                    frames.length = 0; frames.push(now);
+                }
+                if (t >= END_AT + 200) { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.setTransform(dpr, 0, 0, dpr, width * dpr / 2, height * dpr / 2);
+                ctx.rotate((t / 9000) * Math.PI * 2);
+
+                for (let i = 0; i < count; i++) {
+                    const p = particles[i];
+                    const begin = SHATTER_AT[p.group] + p.delay;
+                    if (t < begin) continue;
+                    const arrive = easeShatter(clamp01((t - begin) / 1500));
+                    let x = startOffsets[p.group].x + (p.tx - startOffsets[p.group].x) * arrive;
+                    let y = startOffsets[p.group].y + (p.ty - startOffsets[p.group].y) * arrive;
+                    let scale = 0.2 + 0.8 * arrive;
+                    let alpha = easeFade(clamp01((t - begin) / 800));
+                    if (t >= BURST_AT) {
+                        const go = easeBurst(clamp01((t - BURST_AT) / 1200));
+                        x = p.tx + (p.tx * p.burst - p.tx) * go;
+                        y = p.ty + (p.ty * p.burst - p.ty) * go;
+                        scale = 1 + 2 * go;
+                        alpha = 1 - easeOut(clamp01((t - BURST_AT) / 800));
+                    }
+                    if (alpha <= 0.01) continue;
+                    ctx.globalAlpha = alpha;
+                    const half = 7.5 * scale;
+                    ctx.drawImage(sprites[p.group][p.white ? 0 : 1], x - half, y - half, half * 2, half * 2);
+                }
+                requestAnimationFrame(frame);
+            }
+
+            function startParticles() {
+                if (!ctx) return;
+                makeSprites();
+                resize();
+                running = true;
+                startTime = performance.now();
+                requestAnimationFrame(frame);
+            }
+
+            const byId = id => document.getElementById(id);
+            const timers = [];
+            const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+            const body = document.body;
+
+            // The swirl opens: the sky comes in and the logo gathers where the swirl was.
+            function reveal() {
+                body.classList.add('reveal');
+                byId('welcome-logo').classList.add('show');
+            }
+            function showText() { byId('text-new-container').classList.add('show'); byId('welcome-sub').classList.add('show'); }
+            function showButtons() { byId('welcome-actions').classList.add('show'); }
+
+            // --- THE TIMELINE ---
+            function playIntro() {
+                startParticles();
+                SHATTER_AT.forEach((ms, group) => later(() => byId(`star-${group + 1}`).classList.add('dissolve'), ms));
+                later(reveal, BURST_AT);
+                later(showText, BURST_AT + 1100);
+                later(showButtons, BURST_AT + 2000);
+                later(startGreetings, BURST_AT + 4200);
+            }
+
+            // Less motion (asked for): no intro, the final screen at once.
+            function playFinal() {
+                ['star-1', 'star-2', 'star-3'].forEach(id => byId(id).classList.add('dissolve'));
+                reveal(); showText(); showButtons();
+                later(startGreetings, 1500);
+            }
+
+            // The greeting warps from one language to the next.
+            let greetingTimer;
+            function startGreetings() {
+                const greetings = ["Ciao", "Buna", "你好", "Hola", "Bonjour", "こんにちは", "Привет", "Hello"];
+                let greetingIndex = 0;
+                const textContainer = byId('text-new-container');
+
+                greetingTimer = setInterval(() => {
+                    const currentWord = textContainer.querySelector('.word-active');
+                    const newWord = document.createElement('div');
+                    newWord.className = 'text-word word-enter';
+                    newWord.innerText = greetings[greetingIndex];
+                    textContainer.appendChild(newWord);
+                    void newWord.offsetWidth; // let the "enter" state apply before the transition
+
+                    if (currentWord) {
+                        currentWord.classList.remove('word-active');
+                        currentWord.classList.add('word-leave');
+                        setTimeout(() => currentWord.remove(), 800);
+                    }
+                    newWord.classList.remove('word-enter');
+                    newWord.classList.add('word-active');
+                    greetingIndex = (greetingIndex + 1) % greetings.length;
+                }, MWSetup.CYCLE_MS);
+            }
+
+            if (reduced) playFinal(); else playIntro();
+
+            // The greeting flies up and becomes the title of the next screen
+            document.querySelector('.btn-link').addEventListener('click', async (event) => {
+                event.preventDefault();
+                const nextPage = event.currentTarget.getAttribute('href');
+                timers.forEach(clearTimeout);
+                clearInterval(greetingTimer);
+                running = false;
+                byId('welcome-actions').classList.remove('show');
+                byId('welcome-sub').classList.remove('show');
+                byId('welcome-logo').style.opacity = '0';
+                await MWSetup.flyToTitle(document.querySelector('#text-new-container .word-active'));
+                MWSetup.go(nextPage);
+            }, { once: true });
+        });
+
+        // Logica Restore
+        function importBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const fd = new FormData();
+            fd.append('backupFile', file);
+            
+            fetch('/api/system/restore', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if(res.success) {
+                        window.location.href = '/'; 
+                    } else {
+                        mDialog.alert(hyadeOSI18n.t("setup.welcome.restore-failed", "Restore failed: {error}", { error: res.error }));
+                    }
+                })
+                .catch(err => mDialog.alert(hyadeOSI18n.t("setup.welcome.restore-error", "Error restoring backup.")));
+        }
+    </script>
+</body>
+</html>
