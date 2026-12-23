@@ -20,6 +20,7 @@ const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const files = walk(root);
 // demo/os is a generated copy of the desktop (tools/build-demo.sh); it is not a page of the site
 const own = files.filter((f) => !rel(f).startsWith('demo/os/'));
+let NAV = '';
 const pages = own.filter((f) => f.endsWith('.html') && !/^googlec/.test(path.basename(f)));
 
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
@@ -41,6 +42,12 @@ for (const f of pages) {
   }
   for (const m of s.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(m[0])) err(`${r}: <img> without alt: ${m[0].slice(0, 60)}`);
   for (const m of s.matchAll(/<button\b[^>]*>\s*<\/button>/g)) if (!/aria-label|data-en/.test(m[0])) err(`${r}: button without a name`);
+  // every page offers the same links in its header, so each page can be reached from every other
+  const hn = s.match(/<(?:nav aria-label="Main"|nav class="nav"[^>]*)>([\s\S]*?)<\/nav>/);
+  if (hn && !noindex) {
+    const dest = [...hn[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]).map((u) => /^https?:/.test(u) ? u : path.posix.normalize(path.posix.join('/' + path.posix.dirname(r), u)).replace(/\/index\.html$/, '/')).sort().join(' ');
+    if (!NAV) NAV = dest; else if (dest !== NAV) err(`${r}: header links differ from the other pages: ${dest}`);
+  }
   // local links and assets must exist
   const markup = s.replace(/<(pre|code|script|style)\b[\s\S]*?<\/\1>/g, '');
   for (const m of markup.matchAll(/\b(?:href|src)="([^"#?]+)(?:[?#][^"]*)?"/g)) {

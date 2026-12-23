@@ -144,7 +144,8 @@
   @keyframes blink { 50% { opacity:0; } }
 
   .last { text-align:left; }
-  @media (max-width:640px) { .nav a:not(.dl) { display:none; } .rail { display:none; } }
+  @media (max-width:900px) { .nav a:not(.dl) { display:none; } }
+  @media (max-width:640px) { .rail { display:none; } }
   @media (max-width:860px) {
     section, section.flip { grid-template-columns:minmax(0,1fr); height:100vh; height:100svh; min-height:0; align-content:center; padding:84px 20px 28px; gap:clamp(12px,2.6vh,24px); }
     section.flip .copy { order:0; }
@@ -168,9 +169,12 @@
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="./" aria-label="HyadeOS"><img src="reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
-  <nav class="nav">
-    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
+  <nav class="nav" aria-label="Main">
+    <a href="developers/index.html" data-en="Developers" data-it="Sviluppatori"></a>
+    <a href="compat/index.html" data-en="Compatibility" data-it="Compatibilità"></a>
+    <a href="security/index.html" data-en="Security" data-it="Sicurezza"></a>
     <a href="demo/index.html" data-en="Demo" data-it="Demo"></a>
+    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
     <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
     <a class="dl" href="get/index.html" data-en="Download" data-it="Scarica"></a>
     <button class="lang" id="lang" type="button" aria-label="Language">IT</button>
@@ -462,5 +466,6 @@
   setTimeout(function () { var h = frames[0]; h.classList.add('on'); }, 1700);
 })();
 </script>
+<script src="theme/menu.js"></script>
 </body>
 </html>

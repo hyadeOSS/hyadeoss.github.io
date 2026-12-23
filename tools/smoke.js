@@ -43,6 +43,20 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
     await ctx.close();
   }
 
+  // the header leads to every section from the home page, and on a phone through the menu button
+  { const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage();
+    await page.goto(base + '/');
+    const hrefs = await page.$$eval('header nav a', (as) => as.map((a) => a.getAttribute('href')));
+    for (const want of ['developers/index.html', 'compat/index.html', 'security/index.html', 'demo/index.html', 'get/index.html']) ok(hrefs.includes(want), `home header links to ${want}`);
+    await ctx.close();
+    const m = await browser.newContext(devices['iPhone 13']); const p2 = await m.newPage();
+    await p2.goto(base + '/security/');
+    await p2.click('.menu-btn');
+    const open = await p2.$$eval('.menu-panel a', (as) => as.map((a) => a.getAttribute('href')));
+    ok(open.some((h) => /compat/.test(h)) && open.some((h) => /developers/.test(h)) && open.length >= 6, `phone menu lists ${open.length} links`);
+    const over = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    ok(!over, 'phone menu does not overflow'); await m.close(); }
+
   // a missing page gets the 404 page
   { const ctx = await browser.newContext(); const page = await ctx.newPage();
     const r = await page.goto(base + '/nope/', { waitUntil: 'load' });
