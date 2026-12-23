@@ -46,7 +46,7 @@
 
             <h2>What the website stores in your browser</h2>
             <ul>
-                <li><strong>Home page:</strong> the language you pick is kept in local storage (<code>hyadeosSiteLang</code>).</li>
+                <li><strong>All pages:</strong> the language you pick is kept in local storage (<code>hyadeosSiteLang</code>). On a holiday the site plays a short greeting once and remembers that in local storage (<code>hyadeosHolidaySeen</code>), so it does not repeat.</li>
                 <li><strong>Online demo:</strong> your files, notes, calendar events and settings are kept in IndexedDB (<code>hyadeos-demo</code>) and local storage. One small cookie, <code>hyadeos_demo</code>, holds the demo language and a "seen" flag for one year. They are needed for the demo to remember your work. They are not used to identify or track you.</li>
                 <li><strong>Compatibility check:</strong> it runs in your browser; nothing is sent or stored.</li>
             </ul>
@@ -86,6 +86,8 @@
         </nav>
     </footer>
     <script src="../theme/menu.js"></script>
+<script src="../theme/holidays.js"></script>
+<script src="../theme/holidays-ui.js"></script>
 </body>
 
 </html>

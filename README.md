@@ -22,6 +22,10 @@ node tools/smoke.js                             # browser checks: desktop, phone
 - The online demo is described in [`demo/README.md`](demo/README.md).
 - The state of the launch checklist (tests, SEO, privacy, accessibility, rollback) is in [`docs/CHECKLIST.md`](docs/CHECKLIST.md).
 
+# Holiday surprises
+
+On a holiday the site plays a short greeting and a shower of flat shapes, once per holiday and year (21 holidays: the Italian calendar plus a few international days; list in `theme/holidays.js`). Click "HyadeOS is free and open source." in the footer five times to see one on any day, or open `/?holiday=christmas`. `theme/holidays.js` is a copy of `desktop/assets/holidays.js` in hyadeOSS/stable, so the desktop and the site celebrate the same days: change both together.
+
 # Security bulletins
 
 Every security fix shipped in HyadeOS gets an entry on [/security/](https://hyadeoss.github.io/security/): what was found, how severe it was and what changed. Report a problem through a private [GitHub security advisory](https://github.com/hyadeOSS/stable/security/advisories/new); `/.well-known/security.txt` says the same.
