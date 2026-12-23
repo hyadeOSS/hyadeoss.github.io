@@ -8,6 +8,7 @@
 <meta name="description" content="HyadeOS (formerly mariowOS) is a free, fast, open-source desktop that runs on Windows, macOS and Linux as a separate space. Developed by hyadeProject.">
 <link rel="canonical" href="https://hyadeoss.github.io/">
 <meta name="theme-color" content="#07050f">
+<link rel="icon" href="reveal/hyadeos-logo.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HyadeOS (formerly mariowOS) — by hyadeProject">
 <meta property="og:description" content="Free and open source. Runs on Windows, macOS and Linux as a separate space.">
@@ -25,7 +26,7 @@
       "applicationCategory": "OperatingSystem",
       "url": "https://hyadeoss.github.io",
       "sameAs": [
-        "https://github.com/hyadeoss"
+        "https://github.com/hyadeOSS"
       ],
       "author": {
         "@type": "Organization",
@@ -33,7 +34,7 @@
         "alternateName": ["hyadeoss"],
         "url": "https://hyadeoss.github.io",
         "sameAs": [
-          "https://github.com/hyadeoss"
+          "https://github.com/hyadeOSS"
         ]
       }
     }
@@ -54,6 +55,8 @@
   .rail button.active::before { background:#fff; opacity:1; transform:scale(1.5); }
   #sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   body { font-family:'Bricolage Grotesque',system-ui,sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  .skip { position:absolute; left:12px; top:-60px; z-index:100; padding:10px 16px; border-radius:10px; background:var(--ink); color:var(--bg); font-weight:600; text-decoration:none; }
+  .skip:focus { top:12px; }
   header { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px clamp(20px,4vw,56px); background:var(--bg); }
   .logo { position:relative; display:block; height:30px; overflow:hidden; }
   .logo img { height:30px; width:auto; display:block; }
@@ -161,6 +164,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="./" aria-label="HyadeOS"><img src="reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
@@ -173,7 +177,7 @@
   </nav>
 </header>
 <div class="scroll-container" id="scroller">
-<main>
+<main id="main">
   <section class="hero">
 <div class="glyph" aria-hidden="true"><svg viewBox="0 0 459 449" id="G1"></svg></div>
     <div class="copy">
@@ -269,6 +273,7 @@
     <a href="get/index.html" data-en="Download" data-it="Scarica"></a>
     <a href="developers/index.html" data-en="Developers" data-it="Sviluppatori"></a>
     <a href="demo/index.html" data-en="Demo" data-it="Demo"></a>
+    <a href="privacy/index.html" data-en="Privacy" data-it="Privacy"></a>
     <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
     <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
     <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>

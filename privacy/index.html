@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy and terms - HyadeOS</title>
+    <meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
+    <meta name="description" content="What the HyadeOS website and online demo store in your browser, and the terms of use.">
+    <link rel="canonical" href="https://hyadeoss.github.io/privacy/">
+    <meta name="theme-color" content="#07050f">
+    <link rel="icon" href="../reveal/hyadeos-logo.svg">
+    <link rel="stylesheet" href="../reveal/fonts/fonts.css">
+    <link rel="stylesheet" href="../theme/mw-design.css">
+    <link rel="stylesheet" href="../theme/halo.css">
+    <link rel="stylesheet" href="../theme/site.css">
+    <style>
+        body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+        .doc { flex: 1 0 auto; width: 100%; }
+        .doc h2 { margin-top: 2rem; }
+        .doc ul { padding-left: 1.2rem; }
+        .doc li { margin: .4rem 0; }
+    </style>
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+        <a class="logo" href="../" aria-label="HyadeOS"><img src="../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
+        <nav aria-label="Main">
+            <a data-keep href="../developers/index.html">Developers</a>
+            <a href="../compat/index.html">Compatibility</a>
+            <a href="../security/index.html">Security</a>
+            <a href="../demo/index.html">Demo</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a class="dl" href="../get/index.html">Download</a>
+        </nav>
+    </header>
+
+    <main class="doc" id="main">
+        <div class="fade-element">
+            <div class="kicker">hyadeOS &gt; Privacy</div>
+            <h1>Privacy and terms</h1>
+            <p>This website has no accounts, no ads, no analytics and no third-party scripts. Fonts and images are served from the site itself.</p>
+
+            <h2>What the website stores in your browser</h2>
+            <ul>
+                <li><strong>Home page:</strong> the language you pick is kept in local storage (<code>hyadeosSiteLang</code>).</li>
+                <li><strong>Online demo:</strong> your files, notes, calendar events and settings are kept in IndexedDB (<code>hyadeos-demo</code>) and local storage. One small cookie, <code>hyadeos_demo</code>, holds the demo language and a "seen" flag for one year. They are needed for the demo to remember your work. They are not used to identify or track you.</li>
+                <li><strong>Compatibility check:</strong> it runs in your browser; nothing is sent or stored.</li>
+            </ul>
+            <p>None of this reaches a server of ours. To delete it, press <em>Reset</em> in the demo (it clears the demo data and cookie), or clear this site's data in your browser settings.</p>
+
+            <h2>What other parties can see</h2>
+            <ul>
+                <li>The site is hosted on GitHub Pages. GitHub may log your IP address and request details; see the GitHub privacy statement.</li>
+                <li>The demo's Store loads app icons from <code>raw.githubusercontent.com</code>, so GitHub sees those requests too.</li>
+                <li>Links to Discord, GitHub and the documentation lead to services with their own policies.</li>
+            </ul>
+
+            <h2>Accounts and data deletion</h2>
+            <p>The website has no accounts, so there is nothing to delete on our side, and no password reset or email verification. HyadeOS itself keeps your data on your own computer.</p>
+
+            <h2>Terms</h2>
+            <ul>
+                <li>HyadeOS is free software under the Apache License 2.0; the licence text ships with the source.</li>
+                <li>The website and the online demo are provided as they are, without warranty. The demo is a simulation: nothing in it touches your computer.</li>
+                <li>Report a security problem through a private <a href="https://github.com/hyadeOSS/stable/security/advisories/new" rel="noopener">GitHub security advisory</a>. Fixed problems are listed in the <a href="../security/index.html">security bulletins</a>.</li>
+            </ul>
+        </div>
+    </main>
+
+    <footer class="site-foot">
+        <span>HyadeOS is free and open source.</span>
+        <nav aria-label="Footer">
+            <a href="../get/index.html">Download</a>
+            <a href="../developers/index.html">Developers</a>
+            <a href="../demo/index.html">Demo</a>
+            <a href="../compat/index.html">Compatibility</a>
+            <a href="../security/index.html">Security</a>
+            <a href="../privacy/index.html">Privacy</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
+        </nav>
+    </footer>
+</body>
+
+</html>

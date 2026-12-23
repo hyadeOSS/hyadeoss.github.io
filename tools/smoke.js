@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// Browser smoke and regression tests (needs Playwright with Chromium):
+//   npm i --no-save playwright && npx playwright install chromium && node tools/smoke.js
+// Serves the repo like GitHub Pages does (a missing path answers 404.html), then checks
+// pages on desktop, phone and slow-network settings, and that the demo boots and keeps data.
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium, devices } = require('playwright');
+const root = path.resolve(__dirname, '..');
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
+
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let f = path.join(root, p);
+  if (!f.startsWith(root)) { res.writeHead(403).end(); return; }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { res.writeHead(404, { 'content-type': mime['.html'] }); res.end(fs.readFileSync(path.join(root, '404.html'))); return; }
+  res.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+
+let failed = 0;
+const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!cond) failed++; };
+
+(async () => {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const pages = ['/', '/get/', '/developers/', '/compat/', '/security/', '/security/100926/', '/privacy/'];
+
+  // desktop and phone: loads, no console errors, no sideways scroll
+  for (const [name, opts] of [['desktop', { viewport: { width: 1366, height: 768 } }], ['phone', devices['iPhone 13']]]) {
+    const ctx = await browser.newContext(opts);
+    for (const u of pages) {
+      const page = await ctx.newPage(); const errs = [];
+      page.on('pageerror', (e) => errs.push(String(e)));
+      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+      const r = await page.goto(base + u, { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      ok(r.status() === 200 && !errs.length && !over, `${name} ${u} (status ${r.status()}, errors ${errs.length}, overflow ${over})`);
+      await page.close();
+    }
+    await ctx.close();
+  }
+
+  // a missing page gets the 404 page
+  { const ctx = await browser.newContext(); const page = await ctx.newPage();
+    const r = await page.goto(base + '/nope/', { waitUntil: 'load' });
+    ok(r.status() === 404 && /does not exist/.test(await page.content()), '404 page is served for a missing path'); await ctx.close(); }
+
+  // accessibility basics: page language, a skip link, one h1 and named controls
+  for (const u of ['/', '/get/', '/privacy/']) {
+    const ctx = await browser.newContext(); const page = await ctx.newPage();
+    await page.goto(base + u);
+    const a = await page.evaluate(() => ({ lang: !!document.documentElement.lang, skip: !!document.querySelector('a.skip[href="#main"]') && !!document.getElementById('main'), h1: document.querySelectorAll('h1').length, unnamed: [...document.querySelectorAll('a,button')].filter((e) => !(e.textContent.trim() || e.getAttribute('aria-label') || e.querySelector('img[alt]'))).length }));
+    ok(a.lang && a.skip && a.h1 === 1 && a.unnamed === 0, `a11y basics ${u} ${JSON.stringify(a)}`); await ctx.close();
+  }
+
+  // slow network (about 400 kbit/s, 400 ms): the home page still loads in a sensible time
+  { const ctx = await browser.newContext(); const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50 * 1024, uploadThroughput: 25 * 1024 });
+    const t = Date.now(); await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    ok(Date.now() - t < 15000, `home reaches DOMContentLoaded on a slow network in ${Date.now() - t} ms`); await ctx.close(); }
+
+  // demo: boots, keeps data across a reload, and Reset wipes it
+  { const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage();
+    await page.goto(base + '/demo/', { waitUntil: 'load' });
+    const frame = page.frameLocator('iframe');
+    await frame.locator('[data-popup]').first().waitFor({ state: 'attached', timeout: 30000 });
+    ok(true, 'demo desktop boots');
+    const mk = (n) => page.evaluate(async (n) => { await fetch('/api/system/files/create-folder', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path: '/home', name: n }) }); return (await (await fetch('/api/system/files?path=/home')).json()); }, n);
+    const before = JSON.stringify(await mk('Trip'));
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500);
+    const after = await page.evaluate(async () => JSON.stringify(await (await fetch('/api/system/files?path=/home')).json()));
+    ok(/Trip/.test(before) && /Trip/.test(after), 'demo keeps files after a reload');
+    ok((await ctx.cookies()).some((c) => c.name === 'hyadeos_demo'), 'demo sets its one small cookie');
+    page.once('dialog', (d) => d.accept());
+    await page.click('#reset'); await page.waitForTimeout(3000);
+    const wiped = await page.evaluate(async () => JSON.stringify(await (await fetch('/api/system/files?path=/home')).json()));
+    ok(!/Trip/.test(wiped), 'Reset clears the demo data');
+    await ctx.close(); }
+
+  await browser.close(); server.close();
+  if (failed) { console.error(`\n${failed} check(s) failed.`); process.exit(1); }
+  console.log('\nall smoke checks passed');
+})().catch((e) => { console.error(e); process.exit(1); });

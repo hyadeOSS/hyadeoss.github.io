@@ -1,0 +1,5 @@
+Contact: https://github.com/hyadeOSS/stable/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en, it
+Canonical: https://hyadeoss.github.io/.well-known/security.txt
+Policy: https://hyadeoss.github.io/security/
