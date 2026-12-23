@@ -57,6 +57,28 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
     const over = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     ok(!over, 'phone menu does not overflow'); await m.close(); }
 
+  // holiday surprise: plays once on the day, again by five clicks on the footer, and is quiet with reduced motion
+  { const fake = (iso) => `(()=>{const R=Date,off=new R('${iso}').getTime()-R.now();class D extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}}window.Date=D})()`;
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage();
+    await page.addInitScript(fake('2026-12-25T10:00:00')); await page.goto(base + '/get/'); await page.waitForTimeout(2200);
+    ok((await page.locator('.holiday-pill').textContent()).includes('Merry Christmas') && (await page.locator('canvas[data-holiday]').count()) === 1, 'Christmas: greeting and shower appear');
+    await page.reload(); await page.waitForTimeout(2200);
+    ok((await page.locator('.holiday-pill').count()) === 0, 'Christmas: not repeated on the same day');
+    await ctx.close();
+    const quiet = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }); const q = await quiet.newPage();
+    await q.addInitScript(fake('2026-10-31T10:00:00')); await q.goto(base + '/'); await q.waitForTimeout(2200);
+    ok((await q.locator('.holiday-pill').count()) === 1 && (await q.locator('canvas[data-holiday]').count()) === 0, 'reduced motion: greeting only, no shower');
+    await quiet.close();
+    const plain = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const d = await plain.newPage();
+    await d.addInitScript(fake('2026-07-20T10:00:00')); await d.goto(base + '/privacy/'); await d.waitForTimeout(1800);
+    ok((await d.locator('.holiday-pill').count()) === 0, 'an ordinary day plays nothing');
+    for (let i = 0; i < 5; i++) await d.click('footer span');
+    await d.waitForTimeout(400);
+    ok((await d.locator('.holiday-pill').count()) === 1 && (await d.locator('canvas[data-holiday]').count()) === 1, 'five clicks on the footer play one');
+    const pv = await plain.newPage(); await pv.goto(base + '/?holiday=halloween'); await pv.waitForTimeout(1500);
+    ok((await pv.locator('.holiday-pill').textContent()).includes('Halloween'), '?holiday=halloween previews one');
+    await plain.close(); }
+
   // a missing page gets the 404 page
   { const ctx = await browser.newContext(); const page = await ctx.newPage();
     const r = await page.goto(base + '/nope/', { waitUntil: 'load' });
