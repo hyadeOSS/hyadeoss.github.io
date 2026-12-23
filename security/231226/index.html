@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hyadeOS | Bulletin 231226</title>
+    <meta name="description" content="Security bulletin 231226: the multer update shipped in hyadeOS 2.1.58, and the protections added with it.">
+    <link rel="canonical" href="https://hyadeoss.github.io/security/231226/">
+    <link rel="icon" href="../../reveal/hyadeos-logo.svg">
+    <meta name="theme-color" content="#07050f">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="hyadeOS | Bulletin 231226">
+    <meta property="og:description" content="Security bulletin 231226: the multer update shipped in hyadeOS 2.1.58, and the protections added with it.">
+    <meta property="og:url" content="https://hyadeoss.github.io/security/231226/">
+    <meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../../reveal/fonts/fonts.css">
+    <link rel="stylesheet" href="../../theme/mw-design.css">
+    <link rel="stylesheet" href="../../theme/halo.css">
+    <style>
+        .doc h1 {
+            margin-bottom: 1.6rem;
+        }
+
+        .doc table td:last-child {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .doc h3 .sev {
+            font-size: 0.7rem;
+        }
+    </style>
+    <link rel="stylesheet" href="../../theme/mw-skin.css">
+    <link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-head">
+        <a class="logo" href="../../" aria-label="HyadeOS"><img src="../../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
+        <nav aria-label="Main">
+            <a data-keep href="../../developers/index.html">Developers</a>
+            <a href="../../compat/index.html">Compatibility</a>
+            <a href="../../security/index.html" aria-current="page">Security</a>
+            <a href="../../demo/index.html">Demo</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a class="dl" href="../../get/index.html">Download</a>
+        </nav>
+    </header>
+
+    <main id="main" class="doc">
+    <div class="kicker">Bulletin 231226 — <span class="sev high">High</span></div>
+    <h1 class="scan">Upload library update (multer 2.5.0)</h1>
+    <p>The library the kernel uses to receive file uploads had a <strong>denial-of-service</strong> flaw in versions 2.0.0 to 2.4.0. It is fixed in <strong>hyadeOS 2.1.58</strong>, which ships multer 2.5.0. Nothing else changed in that update.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Severity</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="sev high">High</span></td>
+                <td>1</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>What we found</h2>
+    <h3><span class="sev high">High</span></h3>
+    <h3>D-01 — Denial of service in multer 2.0.0 to 2.4.0</h3>
+    <p><code>package.json</code>, <code>node_modules/multer</code></p>
+    <p>The flaw is published as <code>GHSA-q7qp-rjg7-q26m</code>: a pending asynchronous <code>fileFilter</code> can keep running after the request has been torn down. <code>npm audit</code> rates it high. We found it while going through the dependency audit on the launch checklist.</p>
+    <p><strong>Impact:</strong> a denial of service of the kernel's upload handling. The kernel's own upload filters (avatar, wallpapers, boot logo, app icons) answer immediately, and we did not find a way to trigger the flaw through them, but we updated instead of relying on that.</p>
+    <p><strong>Fix:</strong> multer 2.5.0 in hyadeOS 2.1.58. <code>npm audit</code> on the production dependencies now reports no vulnerabilities.</p>
+
+    <h2>Protections added in the same pass</h2>
+    <p>These are not vulnerabilities. They are checks we added so the same kind of problem is caught earlier. The first two are in hyadeOS 2.1.58; the rest are on this website.</p>
+    <h3>P-01 — Dependency audit on every change (kernel)</h3>
+    <p><code>.github/workflows/tests.yml</code></p>
+    <p>The kernel's test workflow now runs <code>npm audit --omit=dev --audit-level=high</code> and fails on a high or critical finding in the production dependencies. This is how D-01 was found.</p>
+    <h3>P-02 — Weekly dependency updates (kernel)</h3>
+    <p><code>.github/dependabot.yml</code></p>
+    <p>Dependabot opens a pull request every week for outdated npm dependencies and GitHub Actions.</p>
+    <h3>P-03 — Where to report a problem (website)</h3>
+    <p><code>/.well-known/security.txt</code></p>
+    <p>The standard security contact file points to a private GitHub security advisory on the kernel repository, and to this page.</p>
+    <h3>P-04 — Secret scan on every pull request (website)</h3>
+    <p><code>tools/check-site.js</code></p>
+    <p>The site's checks fail if a file contains something shaped like a GitHub token, a cloud key, a private key or a Slack token, so a key committed by mistake does not reach the published site. They also fail on broken links and on a wrong spelling of the GitHub organisation.</p>
+    <h3>P-05 — Weekly updates for the site's workflows (website)</h3>
+    <p><code>.github/dependabot.yml</code></p>
+    <p>The same weekly Dependabot check for the GitHub Actions the site uses.</p>
+    <h3>P-06 — Site watch (website)</h3>
+    <p><code>.github/workflows/uptime.yml</code></p>
+    <p>Every six hours a workflow fetches the public pages and opens an issue if one fails, is slow or is unusually heavy, so a broken or tampered deployment does not go unnoticed for long.</p>
+
+    <h2>What to do</h2>
+    <p>Update to hyadeOS 2.1.58 or later from Settings &gt; Updater. The website protections need nothing from you.</p>
+    </main>
+
+    <footer class="site-foot">
+        <span>HyadeOS is free and open source.</span>
+        <nav aria-label="Footer">
+            <a href="../../get/index.html">Download</a>
+            <a href="../../developers/index.html">Developers</a>
+            <a href="../../demo/index.html">Demo</a>
+            <a href="../../compat/index.html">Compatibility</a>
+            <a href="../../security/index.html">Security</a>
+            <a href="../../privacy/index.html">Privacy</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
+        </nav>
+    </footer>
+
+    <script src="../../theme/halo.js"></script>
+</body>
+
+</html>
