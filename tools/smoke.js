@@ -79,6 +79,16 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
     ok((await pv.locator('.holiday-pill').textContent()).includes('Halloween'), '?holiday=halloween previews one');
     await plain.close(); }
 
+  // the demo desktop celebrates too (it is a copy of the stable desktop)
+  { const fake = (iso) => `(()=>{const R=Date,off=new R('${iso}').getTime()-R.now();class D extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}}window.Date=D})()`;
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage();
+    await page.addInitScript(() => { try { localStorage.setItem('hyadeosA11y', JSON.stringify({ reduceMotion: false, reduceTransparency: false })); } catch (e) {} });
+    await page.addInitScript(fake('2026-12-25T10:00:00')); await page.goto(base + '/demo/', { waitUntil: 'load' });
+    const frame = page.frameLocator('iframe');
+    await frame.locator('[data-popup]').first().waitFor({ state: 'attached', timeout: 30000 }); await page.waitForTimeout(4500);
+    ok((await frame.locator('.toast-title').allTextContents()).includes('Christmas') && (await frame.locator('canvas[data-holiday]').count()) === 1, 'demo desktop: Christmas greeting and shower');
+    await ctx.close(); }
+
   // a missing page gets the 404 page
   { const ctx = await browser.newContext(); const page = await ctx.newPage();
     const r = await page.goto(base + '/nope/', { waitUntil: 'load' });
