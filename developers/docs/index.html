@@ -464,10 +464,11 @@
     <header class="site-head">
         <a class="logo" href="../../" aria-label="HyadeOS"><img src="../../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
         <nav aria-label="Main">
-            <a data-keep href="../../developers/index.html" aria-current="page">Developers</a>
+            <a href="../../developers/index.html">Developers</a>
             <a href="../../compat/index.html">Compatibility</a>
             <a href="../../security/index.html">Security</a>
             <a href="../../demo/index.html">Demo</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
             <a class="dl" href="../../get/index.html">Download</a>
         </nav>
@@ -1284,6 +1285,7 @@ node tools/check-locales.js --missing fr <span class="c"># what's left to transl
         mobile.addEventListener('change', syncToc);
         links.forEach(a => a.addEventListener('click', () => { if (mobile.matches) toc.open = false; }));
     </script>
+    <script src="../../theme/menu.js"></script>
 </body>
 
 </html>
