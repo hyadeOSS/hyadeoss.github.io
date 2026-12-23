@@ -57,27 +57,64 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
     const over = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     ok(!over, 'phone menu does not overflow'); await m.close(); }
 
-  // holiday surprise: plays once on the day, again by five clicks on the footer, and is quiet with reduced motion
-  { const fake = (iso) => `(()=>{const R=Date,off=new R('${iso}').getTime()-R.now();class D extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}}window.Date=D})()`;
-    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage();
-    await page.addInitScript(fake('2026-12-25T10:00:00')); await page.goto(base + '/get/'); await page.waitForTimeout(2200);
-    ok((await page.locator('.holiday-pill').textContent()).includes('Merry Christmas') && (await page.locator('canvas[data-holiday]').count()) === 1, 'Christmas: greeting and shower appear');
-    await page.reload(); await page.waitForTimeout(2200);
-    ok((await page.locator('.holiday-pill').count()) === 0, 'Christmas: not repeated on the same day');
-    await ctx.close();
-    const quiet = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }); const q = await quiet.newPage();
-    await q.addInitScript(fake('2026-10-31T10:00:00')); await q.goto(base + '/'); await q.waitForTimeout(2200);
-    ok((await q.locator('.holiday-pill').count()) === 1 && (await q.locator('canvas[data-holiday]').count()) === 0, 'reduced motion: greeting only, no shower');
-    await quiet.close();
-    const plain = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const d = await plain.newPage();
-    await d.addInitScript(fake('2026-07-20T10:00:00')); await d.goto(base + '/privacy/'); await d.waitForTimeout(1800);
-    ok((await d.locator('.holiday-pill').count()) === 0, 'an ordinary day plays nothing');
+  // holidays: decorated all day by the visitor's clock, starting and stopping at midnight on an open page
+  { const desk = { viewport: { width: 1366, height: 768 } };
+    const greeting = (p) => p.locator('.holiday-pill span').textContent({ timeout: 5000 }).catch(() => '');
+    const canvas = (p) => p.locator('canvas[data-holiday]').count();
+    const at = async (when, url, opts) => { const c = await browser.newContext({ ...desk, ...opts }); const p = await c.newPage();
+      await p.clock.install({ time: new Date(when) }); await p.goto(base + url); await p.clock.runFor(2000); return p; };
+    for (const hour of ['00:00:05', '12:00:00', '23:59:30']) {
+      const p = await at(`2026-12-25T${hour}`, '/get/');
+      ok(/Merry Christmas/.test(await greeting(p)) && (await canvas(p)) === 1, `Christmas at ${hour}: greeting and animation`);
+      await p.context().close();
+    }
+    const c = await at('2026-12-25T10:00:00', '/get/');
+    await c.clock.runFor(60000);
+    ok((await canvas(c)) === 1, 'Christmas: still falling a minute later');
+    await c.reload(); await c.clock.runFor(1000);
+    ok((await canvas(c)) === 1, 'Christmas: back after a reload');
+    await c.click('.holiday-pill button'); ok((await canvas(c)) === 0, 'the stop button stops it');
+    await c.goto(base + '/compat/'); await c.clock.runFor(1000);
+    ok((await canvas(c)) === 0 && /Merry Christmas/.test(await greeting(c)), 'it stays stopped on the next page');
+    for (let i = 0; i < 5; i++) await c.click('footer span');
+    ok((await canvas(c)) === 1 && /Stop/.test(await c.getAttribute('.holiday-pill button', 'aria-label')), 'a short shower while stopped can be stopped');
+    await c.click('.holiday-pill button'); ok((await canvas(c)) === 0, 'and the button ends it');
+    await c.click('.holiday-pill button'); ok((await canvas(c)) === 1, 'and the button starts the day again');
+    for (const [w, h] of [[1366, 768], [360, 640]]) for (const u of ['/', '/get/', '/developers/', '/compat/', '/security/', '/privacy/']) {
+      await c.setViewportSize({ width: w, height: h }); await c.goto(base + u); await c.clock.runFor(500);
+      const hidden = await c.evaluate(() => { const e = document.querySelector('footer'); document.documentElement.style.scrollBehavior = 'auto';
+        for (const s of [document.scrollingElement, document.querySelector('.scroll-container')]) if (s) { s.style.scrollBehavior = 'auto'; s.scrollTop = s.scrollHeight; }
+        return [...e.querySelectorAll('a')].filter((a) => { const r = a.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !t || !a.contains(t); }).map((a) => a.textContent); });
+      ok(hidden.length === 0, `${w}px ${u}: the greeting covers no footer link ${hidden}`);
+    }
+    await c.context().close();
+    const m = await at('2026-12-23T23:59:55', '/get/');
+    ok((await canvas(m)) === 0, 'nothing on the 23rd at 23:59');
+    await m.clock.runFor(8000); ok(/Christmas Eve/.test(await greeting(m)) && (await canvas(m)) === 1, 'starts at midnight on an open page');
+    await m.context().close();
+    const e = await at('2026-12-26T23:59:55', '/get/');
+    ok((await canvas(e)) === 1, 'St Stephen\'s Day at 23:59');
+    await e.clock.runFor(8000); ok((await canvas(e)) === 0 && (await e.locator('.holiday-pill').count()) === 0, 'ends at midnight on an open page');
+    await e.context().close();
+    const y = await at('2026-12-31T23:59:55', '/get/');
+    await y.clock.runFor(8000); ok(/Happy New Year!/.test(await greeting(y)) && (await canvas(y)) === 1, 'New Year\'s Eve turns into New Year');
+    await y.context().close();
+    const q = await at('2026-10-31T10:00:00', '/', { reducedMotion: 'reduce' });
+    ok((await q.locator('.holiday-pill').count()) === 1 && (await canvas(q)) === 0 && !(await q.locator('.holiday-pill button').isVisible()), 'reduced motion: greeting only');
+    await q.context().close();
+    const d = await at('2026-07-20T10:00:00', '/privacy/');
+    ok((await d.locator('.holiday-pill').count()) === 0 && (await canvas(d)) === 0, 'an ordinary day plays nothing');
     for (let i = 0; i < 5; i++) await d.click('footer span');
-    await d.waitForTimeout(400);
-    ok((await d.locator('.holiday-pill').count()) === 1 && (await d.locator('canvas[data-holiday]').count()) === 1, 'five clicks on the footer play one');
-    const pv = await plain.newPage(); await pv.goto(base + '/?holiday=halloween'); await pv.waitForTimeout(1500);
-    ok((await pv.locator('.holiday-pill').textContent()).includes('Halloween'), '?holiday=halloween previews one');
-    await plain.close(); }
+    ok((await d.locator('.holiday-pill').count()) === 1 && (await canvas(d)) === 1, 'five clicks on the footer play a short one');
+    await d.clock.runFor(9000); ok((await d.locator('.holiday-pill').count()) === 0 && (await canvas(d)) === 0, 'which ends by itself');
+    await d.goto(base + '/?holiday=halloween'); await d.clock.runFor(1000);
+    ok(/Halloween/.test(await greeting(d)), '?holiday=halloween previews one');
+    await d.click('.holiday-pill button');
+    ok((await canvas(d)) === 0 && (await d.evaluate(() => localStorage.getItem('hyadeosHolidayOff'))) === null, 'stopping a preview does not switch off the real day');
+    await d.context().close();
+    const it = await at('2026-12-25T10:00:00', '/', { locale: 'it-IT' });
+    ok(/Buon Natale/.test(await greeting(it)), 'greeting in Italian on the Italian home page');
+    await it.context().close(); }
 
   // the demo desktop celebrates too (it is a copy of the stable desktop)
   { const fake = (iso) => `(()=>{const R=Date,off=new R('${iso}').getTime()-R.now();class D extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}}window.Date=D})()`;

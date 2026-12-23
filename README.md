@@ -24,7 +24,7 @@ node tools/smoke.js                             # browser checks: desktop, phone
 
 # Holiday surprises
 
-On a holiday the site plays a short greeting and a shower of flat shapes, once per holiday and year (21 holidays: the Italian calendar plus a few international days; list in `theme/holidays.js`). Click "HyadeOS is free and open source." in the footer five times to see one on any day, or open `/?holiday=christmas`. `theme/holidays.js` is a copy of `desktop/assets/holidays.js` in hyadeOSS/stable, so the desktop and the site celebrate the same days: change both together.
+On a holiday flat shapes fall over the pages all day (all but `/reveal/`; the demo has the desktop's own version), from midnight to midnight on the visitor's own clock; a page left open starts and stops by itself. A label in the corner says the greeting and has a button that stops the animation for the rest of the day; with reduced motion only the label shows. 22 holidays: the Italian calendar plus a few international days (list in `theme/holidays.js`). Open `/?holiday=christmas` to see a holiday as on its day, or click "HyadeOS is free and open source." in the footer five times for a short shower. `theme/holidays.js` is a copy of `desktop/assets/holidays.js` in hyadeOSS/stable, so the desktop and the site celebrate the same days: change both together.
 
 # Security bulletins
 
