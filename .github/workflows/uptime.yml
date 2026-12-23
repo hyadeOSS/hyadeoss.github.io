@@ -1,0 +1,52 @@
+# Alerting and performance watch for the live site. Every 6 hours it fetches the public pages;
+# a failure, a slow answer or a page over budget opens (or updates) an issue titled
+# "Site check failed". The issue closes by itself once a later run passes.
+name: Uptime and speed
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the pages
+        id: fetch
+        run: |
+          set -u
+          base=https://hyadeoss.github.io
+          : > report.txt
+          for p in / /get/ /developers/ /compat/ /demo/ /security/ /privacy/ /sitemap.xml /robots.txt /demo-sw.js /demo/os/desktop/com.hyadeos.desktop.html; do
+            out=$(curl -sS -o /dev/null -w '%{http_code} %{time_total} %{size_download}' --max-time 20 "$base$p" || echo "000 0 0")
+            set -- $out
+            code=$1; t=$2; size=$3
+            line="$p status=$code time=${t}s bytes=$size"
+            echo "$line"
+            if [ "$code" != 200 ]; then echo "FAIL $line" >> report.txt
+            elif [ "$(echo "$t > 4" | bc -l)" = 1 ]; then echo "SLOW $line" >> report.txt
+            elif [ "$size" -gt 450000 ] && [ "$p" != /demo/os/desktop/com.hyadeos.desktop.html ]; then echo "HEAVY $line" >> report.txt; fi
+          done
+          if [ -s report.txt ]; then echo "failed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open or update the alert issue
+        if: steps.fetch.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          body="$(printf 'The scheduled check found problems:\n\n```\n%s\n```\n\nRun: %s/%s/actions/runs/%s' "$(cat report.txt)" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Site check failed in:title' --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "Site check failed" --body "$body"; fi
+      - name: Close the alert when the site is healthy again
+        if: steps.fetch.outputs.failed != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Site check failed in:title' --json number --jq '.[].number'); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Back to normal in run $GITHUB_RUN_ID."
+          done

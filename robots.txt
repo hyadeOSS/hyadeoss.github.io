@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /reveal/index.html
+Disallow: /demo/os/
+
+Sitemap: https://hyadeoss.github.io/sitemap.xml
