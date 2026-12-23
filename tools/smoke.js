@@ -123,7 +123,11 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
     await page.addInitScript(fake('2026-12-25T10:00:00')); await page.goto(base + '/demo/', { waitUntil: 'load' });
     const frame = page.frameLocator('iframe');
     await frame.locator('[data-popup]').first().waitFor({ state: 'attached', timeout: 30000 }); await page.waitForTimeout(4500);
-    ok((await frame.locator('.toast-title').allTextContents()).includes('Christmas') && (await frame.locator('canvas[data-holiday]').count()) === 1, 'demo desktop: Christmas greeting and shower');
+    ok((await frame.locator('.toast-title').allTextContents()).includes('Christmas') && (await frame.locator('canvas[data-holiday]').count()) === 1, 'demo desktop: Christmas greeting and animation');
+    await page.waitForTimeout(9000);
+    ok((await frame.locator('canvas[data-holiday="day"]').count()) === 1, 'demo desktop: still falling after the greeting');
+    await page.reload({ waitUntil: 'load' }); await frame.locator('[data-popup]').first().waitFor({ state: 'attached', timeout: 30000 }); await page.waitForTimeout(4500);
+    ok((await frame.locator('canvas[data-holiday="day"]').count()) === 1, 'demo desktop: back after a reload');
     await ctx.close(); }
 
   // a missing page gets the 404 page
