@@ -5,6 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>security update 10-09-2026</title>
+    <meta name="description" content="Security bulletin 100926: the critical patch shipped with Honeypot 1.2.0.">
+    <link rel="canonical" href="https://hyadeoss.github.io/security/100926/">
+    <link rel="icon" href="../../reveal/hyadeos-logo.svg">
+    <meta name="theme-color" content="#07050f">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="security update 10-09-2026">
+    <meta property="og:description" content="Security bulletin 100926: the critical patch shipped with Honeypot 1.2.0.">
+    <meta property="og:url" content="https://hyadeoss.github.io/security/100926/">
+    <meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="../../reveal/fonts/fonts.css">
     <link rel="stylesheet" href="../../theme/mw-design.css">
     <link rel="stylesheet" href="../../theme/halo.css">
@@ -27,6 +37,7 @@
 </head>
 
 <body>
+    <a class="skip" href="#main">Skip to content</a>
 
     <header class="site-head">
         <a class="logo" href="../../" aria-label="HyadeOS"><img src="../../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
@@ -40,7 +51,7 @@
         </nav>
     </header>
 
-    <main class="doc">
+    <main id="main" class="doc">
     <div class="kicker">Bulletin 100926 — <span class="sev critical">Critical</span></div>
     <h1 class="scan">hyadeOS Honeypot (1.2.0)</h1>
     <p>The hyadeOS kernel was <strong>lacking authentication across almost its entire API surface</strong> and was listening <strong>on all network interfaces</strong>. This combination meant that a device on the same local network can control system functions on the user's PC without credentials. Multiple endpoints allow command execution; the existing access controls can be bypassed.</p>
@@ -257,6 +268,7 @@
             <a href="../../demo/index.html">Demo</a>
             <a href="../../compat/index.html">Compatibility</a>
             <a href="../../security/index.html">Security</a>
+            <a href="../../privacy/index.html">Privacy</a>
             <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
             <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
