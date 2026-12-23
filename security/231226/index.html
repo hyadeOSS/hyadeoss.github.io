@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hyadeOS | Bulletin 231226</title>
+    <link rel="stylesheet" href="../../reveal/fonts/fonts.css">
+    <link rel="stylesheet" href="../../theme/mw-design.css">
+    <link rel="stylesheet" href="../../theme/halo.css">
+    <style>
+        .doc h1 {
+            margin-bottom: 1.6rem;
+        }
+
+        .doc table td:last-child {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .doc h3 .sev {
+            font-size: 0.7rem;
+        }
+    </style>
+    <link rel="stylesheet" href="../../theme/mw-skin.css">
+    <link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body>
+
+    <header class="site-head">
+        <a class="logo" href="../../" aria-label="HyadeOS"><img src="../../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
+        <nav aria-label="Main">
+            <a data-keep href="../../developers/index.html">Developers</a>
+            <a href="../../compat/index.html">Compatibility</a>
+            <a href="../../security/index.html" aria-current="page">Security</a>
+            <a href="../../demo/index.html">Demo</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a class="dl" href="../../get/index.html">Download</a>
+        </nav>
+    </header>
+
+    <main id="main" class="doc">
+    <div class="kicker">Bulletin 231226 — <span class="sev high">High</span></div>
+    <h1 class="scan">Upload library update (multer 2.5.0)</h1>
+    <p>The library the kernel uses to receive file uploads had a <strong>denial-of-service</strong> flaw in versions 2.0.0 to 2.4.0. It is fixed in <strong>hyadeOS 2.1.58</strong>, which ships multer 2.5.0. Nothing else changed in that update.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Severity</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="sev high">High</span></td>
+                <td>1</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>What we found</h2>
+    <h3><span class="sev high">High</span></h3>
+    <h3>D-01 — Denial of service in multer 2.0.0 to 2.4.0</h3>
+    <p><code>package.json</code>, <code>node_modules/multer</code></p>
+    <p>The flaw is published as <code>GHSA-q7qp-rjg7-q26m</code>: a pending asynchronous <code>fileFilter</code> can keep running after the request has been torn down. <code>npm audit</code> rates it high. We found it while going through the dependency audit on the launch checklist.</p>
+    <p><strong>Impact:</strong> a denial of service of the kernel's upload handling. The kernel's own upload filters (avatar, wallpapers, boot logo, app icons) answer immediately, and we did not find a way to trigger the flaw through them, but we updated instead of relying on that.</p>
+    <p><strong>Fix:</strong> multer 2.5.0 in hyadeOS 2.1.58. <code>npm audit</code> on the production dependencies now reports no vulnerabilities.</p>
+
+    <h2>What changed so it does not repeat</h2>
+    <ul>
+        <li>The kernel's test workflow runs <code>npm audit --omit=dev --audit-level=high</code> and fails on a high or critical finding.</li>
+        <li>Dependabot opens weekly updates for the npm dependencies and the GitHub Actions.</li>
+    </ul>
+
+    <h2>What to do</h2>
+    <p>Update to hyadeOS 2.1.58 or later from Settings &gt; Updater.</p>
+    </main>
+
+    <footer class="site-foot">
+        <span>HyadeOS is free and open source.</span>
+        <nav aria-label="Footer">
+            <a href="../../get/index.html">Download</a>
+            <a href="../../developers/index.html">Developers</a>
+            <a href="../../demo/index.html">Demo</a>
+            <a href="../../compat/index.html">Compatibility</a>
+            <a href="../../security/index.html">Security</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
+        </nav>
+    </footer>
+
+    <script src="../../theme/halo.js"></script>
+</body>
+
+</html>
