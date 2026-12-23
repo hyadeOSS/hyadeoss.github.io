@@ -70,14 +70,29 @@
     <p><strong>Impact:</strong> a denial of service of the kernel's upload handling. The kernel's own upload filters (avatar, wallpapers, boot logo, app icons) answer immediately, and we did not find a way to trigger the flaw through them, but we updated instead of relying on that.</p>
     <p><strong>Fix:</strong> multer 2.5.0 in hyadeOS 2.1.58. <code>npm audit</code> on the production dependencies now reports no vulnerabilities.</p>
 
-    <h2>What changed so it does not repeat</h2>
-    <ul>
-        <li>The kernel's test workflow runs <code>npm audit --omit=dev --audit-level=high</code> and fails on a high or critical finding.</li>
-        <li>Dependabot opens weekly updates for the npm dependencies and the GitHub Actions.</li>
-    </ul>
+    <h2>Protections added in the same pass</h2>
+    <p>These are not vulnerabilities. They are checks we added so the same kind of problem is caught earlier. The first two are in hyadeOS 2.1.58; the rest are on this website.</p>
+    <h3>P-01 — Dependency audit on every change (kernel)</h3>
+    <p><code>.github/workflows/tests.yml</code></p>
+    <p>The kernel's test workflow now runs <code>npm audit --omit=dev --audit-level=high</code> and fails on a high or critical finding in the production dependencies. This is how D-01 was found.</p>
+    <h3>P-02 — Weekly dependency updates (kernel)</h3>
+    <p><code>.github/dependabot.yml</code></p>
+    <p>Dependabot opens a pull request every week for outdated npm dependencies and GitHub Actions.</p>
+    <h3>P-03 — Where to report a problem (website)</h3>
+    <p><code>/.well-known/security.txt</code></p>
+    <p>The standard security contact file points to a private GitHub security advisory on the kernel repository, and to this page.</p>
+    <h3>P-04 — Secret scan on every pull request (website)</h3>
+    <p><code>tools/check-site.js</code></p>
+    <p>The site's checks fail if a file contains something shaped like a GitHub token, a cloud key, a private key or a Slack token, so a key committed by mistake does not reach the published site. They also fail on broken links and on a wrong spelling of the GitHub organisation.</p>
+    <h3>P-05 — Weekly updates for the site's workflows (website)</h3>
+    <p><code>.github/dependabot.yml</code></p>
+    <p>The same weekly Dependabot check for the GitHub Actions the site uses.</p>
+    <h3>P-06 — Site watch (website)</h3>
+    <p><code>.github/workflows/uptime.yml</code></p>
+    <p>Every six hours a workflow fetches the public pages and opens an issue if one fails, is slow or is unusually heavy, so a broken or tampered deployment does not go unnoticed for long.</p>
 
     <h2>What to do</h2>
-    <p>Update to hyadeOS 2.1.58 or later from Settings &gt; Updater.</p>
+    <p>Update to hyadeOS 2.1.58 or later from Settings &gt; Updater. The website protections need nothing from you.</p>
     </main>
 
     <footer class="site-foot">
