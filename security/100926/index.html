@@ -7,7 +7,7 @@
     <title>security update 10-09-2026</title>
     <meta name="description" content="Security bulletin 100926: the critical patch shipped with Honeypot 1.2.0.">
     <link rel="canonical" href="https://hyadeoss.github.io/security/100926/">
-    <link rel="icon" href="../../reveal/hyadeos-logo.svg">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
     <meta name="theme-color" content="#07050f">
     <meta property="og:type" content="website">
     <meta property="og:title" content="security update 10-09-2026">
@@ -83,6 +83,8 @@
             </tr>
         </tbody>
     </table>
+
+    <p><strong>Note added 26 December 2026:</strong> signed updates and verified boot, mentioned below, are built but not switched on: releases do not carry a key yet. Later fixes are in <a href="../261226/index.html">bulletin 261226</a>.</p>
 
     <hr>
 
@@ -226,7 +228,7 @@
         <li>✅ <strong>A-05</strong> — Wildcard CORS removed from update streams.</li>
         <li>✅ <strong>A-06</strong> — <code>run</code> action of the rules engine disabled.</li>
         <li>✅ <strong>M-01/02/03</strong> — <code>nodemailer</code>→10.x, <code>node-cron</code>→4.x, <code>body-parser</code> updated. <code>npm audit</code> = 0 vulnerabilities in both folders.</li>
-        <li>✅ <strong>B-03</strong> (partial) — <code>keys.json</code> removed from tracking. <strong>Urgent action on the SMTP password in history is still pending (see below).</strong></li>
+        <li>✅ <strong>B-03</strong> (partial) — <code>keys.json</code> removed from tracking. An old mail password remained in the git history; no code uses it any more.</li>
     </ul>
 
     <h3>Implemented — Second Batch:</h3>

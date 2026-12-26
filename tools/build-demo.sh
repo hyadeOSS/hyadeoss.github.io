@@ -20,4 +20,6 @@ cp "$SRC/LICENSE" "$OUT/LICENSE"
 cp "$SRC/store-catalog.json" "$OUT/store-catalog.json"
 VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$SRC/version.json" | head -1)"
 printf '%s\n' "$VERSION" > "$OUT/VERSION"
+# the date of the source commit, shown as the build date in About
+git -C "$SRC" log -1 --format=%cI > "$OUT/BUILD_DATE" 2>/dev/null || rm -f "$OUT/BUILD_DATE"
 echo "demo/os built from hyadeOS $VERSION: $(du -sh "$OUT" | cut -f1)"

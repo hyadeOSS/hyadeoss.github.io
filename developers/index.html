@@ -4,10 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>hyadeOS - Developer Page</title>
-    <meta name="description" content="Build apps for HyadeOS: the store command, the app format and the SDK.">
+    <title data-it="hyadeOS - Sviluppatori">hyadeOS - Developer Page</title>
+    <meta name="description" content="Build apps for HyadeOS: the store command, the app format and the SDK." data-it-content="Crea app per HyadeOS: il comando store, il formato delle app e l’SDK.">
     <link rel="canonical" href="https://hyadeoss.github.io/developers/">
-    <link rel="icon" href="../reveal/hyadeos-logo.svg">
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
     <meta name="theme-color" content="#07050f">
     <meta property="og:type" content="website">
     <meta property="og:title" content="hyadeOS - Developer Page">
@@ -83,23 +85,32 @@
             line-height: 1;
         }
 
+        /* a target big enough to hit, the mark drawn inside it */
         .rail button {
-            width: 14px;
-            height: 3px;
+            width: 26px;
+            height: 26px;
+            display: grid;
+            place-items: center;
             border: none;
             padding: 0;
             cursor: pointer;
-            background: var(--ink-dim);
-            transition: background 0.4s ease, width 0.5s var(--ease);
+            background: none;
         }
 
-        .rail button:hover {
+        .rail button::before {
+            content: "";
+            width: 14px;
+            height: 3px;
+            background: var(--ink-dim);
+        }
+
+        .rail button:hover::before {
             background: var(--ink-sub);
         }
 
-        .rail button.active {
-            background: var(--ink);
+        .rail button.active::before {
             width: 22px;
+            background: var(--ink);
         }
 
         /* Intro */
@@ -231,6 +242,14 @@
             }
         }
 
+        /* a phone held sideways: nothing is cut off */
+        @media (max-height: 560px) {
+            .scroll-container { scroll-snap-type: none; }
+            section { padding: 4.5rem 1.25rem 2rem; }
+            .intro h1 .big-word { font-size: clamp(2.2rem, 14vh, 3.4rem); }
+            .scroll-hint { display: none; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .scroll-container {
                 scroll-behavior: auto;
@@ -248,18 +267,18 @@
 </head>
 
 <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-it="Vai al contenuto">Skip to content</a>
 
     <header class="site-head">
         <a class="logo" href="../" aria-label="HyadeOS"><img src="../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
         <nav aria-label="Main">
-            <a href="../developers/index.html" aria-current="page">Developers</a>
-            <a href="../compat/index.html">Compatibility</a>
-            <a href="../security/index.html">Security</a>
+            <a href="../developers/index.html" aria-current="page" data-it="Sviluppatori">Developers</a>
+            <a href="../compat/index.html" data-it="Compatibilità">Compatibility</a>
+            <a href="../security/index.html" data-it="Sicurezza">Security</a>
             <a href="../demo/index.html">Demo</a>
-            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
-            <a class="dl" href="../get/index.html">Download</a>
+            <a class="dl" href="../get/index.html" data-it="Scarica">Download</a>
         </nav>
     </header>
 
@@ -269,19 +288,19 @@
         <!-- Section 1: Intro -->
         <section class="intro">
             <div class="fade-element">
-                <div class="kicker center">Sector DEV — Developers</div>
-                <h1>Did you know you could develop your apps with<span class="big-word scan">hyadeOS?</span></h1>
-                <p>yep! that's right! and it's easier than you think!</p>
+                <div class="kicker center" data-it="Sviluppatori">Sector DEV — Developers</div>
+                <h1 data-it="Sapevi che puoi sviluppare le tue app con&lt;span class=&quot;big-word scan&quot;&gt;hyadeOS?&lt;/span&gt;">Did you know you could develop your apps with<span class="big-word scan">hyadeOS?</span></h1>
+                <p data-it="sì, è proprio così! ed è più facile di quanto pensi!">yep! that's right! and it's easier than you think!</p>
             </div>
-            <div class="scroll-hint" aria-hidden="true">Scroll</div>
+            <div class="scroll-hint" aria-hidden="true" data-it="Scorri">Scroll</div>
         </section>
 
         <!-- Section 2: Present -->
-        <section id="present" aria-label="Introducing ACode">
+        <section id="present" aria-label="Introducing ACode" data-it-label="Presentazione di ACode">
             <canvas class="present-confetti" aria-hidden="true"></canvas>
             <div class="present-copy">
-                <div class="kicker center">for hyadeOS devs</div>
-                <h2>meet <span class="scan">ACode</span></h2>
+                <div class="kicker center" data-it="per chi sviluppa su hyadeOS">for hyadeOS devs</div>
+                <h2 data-it="ecco &lt;span class=&quot;scan&quot;&gt;ACode&lt;/span&gt;">meet <span class="scan">ACode</span></h2>
             </div>
         </section>
 
@@ -289,18 +308,18 @@
         <section class="acode-section">
             <div class="fade-element" style="width: 100%;">
                 <div class="kicker center">ACode — Editor</div>
-                <h3>ACode, your way of developing</h3>
+                <h3 data-it="ACode, il tuo modo di sviluppare">ACode, your way of developing</h3>
                 <div class="frame acode-frame">
                     <img src="./acode.png" alt="ACode Interface" class="mono-img">
                     <span class="frame-cap">IMG-01 / acode</span>
-                    <span class="frame-cap right">Hover to reveal colour</span>
+                    <span class="frame-cap right" data-it="Passa sopra per i colori">Hover to reveal colour</span>
                 </div>
-                <p><strong>Based off monaco</strong>, lets you develop apps for hyadeOS and/or web-apps with
+                <p data-it="&lt;strong&gt;Basato su Monaco&lt;/strong&gt;, permette di sviluppare app per hyadeOS e web app, con esecuzione, creazione del pacchetto e terminale integrati"><strong>Based off monaco</strong>, lets you develop apps for hyadeOS and/or web-apps with
                     run, builder and terminal integration</p>
                 <div class="btn-group" style="margin-top: 2rem;">
-                    <a href="docs/index.html" class="btn btn-primary">Read the docs <span
+                    <a href="docs/index.html" class="btn btn-primary" data-it="Leggi la documentazione (in inglese) &lt;span class=&quot;btn-arrow&quot;&gt;&amp;rarr;&lt;/span&gt;">Read the docs <span
                             class="btn-arrow">&rarr;</span></a>
-                    <a href="docs/index.html#first-app" class="btn">Build your first app</a>
+                    <a href="docs/index.html#first-app" class="btn" data-it="Crea la tua prima app (in inglese)">Build your first app</a>
                 </div>
             </div>
         </section>
@@ -308,15 +327,15 @@
         <!-- Section 4: Footer -->
         <section class="footer-section">
             <footer class="site-foot">
-        <span>HyadeOS is free and open source.</span>
+        <span data-it="HyadeOS è libero e open source.">HyadeOS is free and open source.</span>
         <nav aria-label="Footer">
-            <a href="../get/index.html">Download</a>
-            <a href="../developers/index.html">Developers</a>
+            <a href="../get/index.html" data-it="Scarica">Download</a>
+            <a href="../developers/index.html" data-it="Sviluppatori">Developers</a>
             <a href="../demo/index.html">Demo</a>
-            <a href="../compat/index.html">Compatibility</a>
-            <a href="../security/index.html">Security</a>
+            <a href="../compat/index.html" data-it="Compatibilità">Compatibility</a>
+            <a href="../security/index.html" data-it="Sicurezza (in inglese)">Security</a>
             <a href="../privacy/index.html">Privacy</a>
-            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
             <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
         </nav>
@@ -459,6 +478,7 @@
         }, { root: scroller, threshold: 0.45 });
         presentObserver.observe(presentSection);
     </script>
+    <script src="../theme/lang.js"></script>
     <script src="../theme/menu.js"></script>
 <script src="../theme/holidays.js"></script>
 <script src="../theme/holidays-ui.js"></script>

@@ -17,11 +17,8 @@
     stop: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>',
     start: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z"/></svg>'
   };
-  function lang() {
-    var s = null;
-    try { s = localStorage.getItem('hyadeosSiteLang'); } catch (e) {}
-    return (s || document.documentElement.lang || 'en').slice(0, 2) === 'it' ? 'it' : 'en';
-  }
+  // the language the page is written in (theme/lang.js sets it): an English page greets in English
+  function lang() { return (document.documentElement.lang || 'en').slice(0, 2) === 'it' ? 'it' : 'en'; }
   var style = document.createElement('style');
   style.textContent = '.holiday-pill{position:fixed;right:16px;bottom:16px;z-index:2147483001;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px 6px 6px 14px;border-radius:12px;background:var(--panel,#0e0a1c);border:1px solid var(--line,#3a3159);color:var(--ink,#f4f1fb);font:600 .95rem/1.3 "Bricolage Grotesque",system-ui,sans-serif}' +
     '.holiday-pill.plain{padding:10px 14px}' +
@@ -82,7 +79,7 @@
   if (preview) celebrate(preview);
   else H.watch(celebrate);
   motion.addEventListener('change', draw);
-  // the language button on the home page changes <html lang>
+  // the language button changes <html lang>
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   // stopped or started in another tab
   addEventListener('storage', function (e) { if (!preview && day && (e.key === OFF || e.key === null)) { stopped = wasStopped(day); draw(); } });

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hyadeOS | Bulletin 261226</title>
+    <meta name="description" content="Security bulletin 261226: the security fixes and new protections in hyadeOS 2.3.0.">
+    <link rel="canonical" href="https://hyadeoss.github.io/security/261226/">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#07050f">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="hyadeOS | Bulletin 261226">
+    <meta property="og:description" content="Security bulletin 261226: the security fixes and new protections in hyadeOS 2.3.0.">
+    <meta property="og:url" content="https://hyadeoss.github.io/security/261226/">
+    <meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../../reveal/fonts/fonts.css">
+    <link rel="stylesheet" href="../../theme/mw-design.css">
+    <link rel="stylesheet" href="../../theme/halo.css">
+    <style>
+        .doc h1 {
+            margin-bottom: 1.6rem;
+        }
+
+        .doc table td:last-child {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .doc h3 .sev {
+            font-size: 0.7rem;
+        }
+    </style>
+    <link rel="stylesheet" href="../../theme/mw-skin.css">
+    <link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-head">
+        <a class="logo" href="../../" aria-label="HyadeOS"><img src="../../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
+        <nav aria-label="Main">
+            <a href="../../developers/index.html">Developers</a>
+            <a href="../../compat/index.html">Compatibility</a>
+            <a href="../../security/index.html" aria-current="page">Security</a>
+            <a href="../../demo/index.html">Demo</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a class="dl" href="../../get/index.html">Download</a>
+        </nav>
+    </header>
+
+    <main id="main" class="doc">
+    <div class="kicker">Bulletin 261226 — <span class="sev critical">Critical</span></div>
+    <h1 class="scan">hyadeOS 2.3.0 security update</h1>
+    <p>We reviewed the whole system and fixed what we found in <strong>hyadeOS 2.3.0</strong>. Two problems were critical. <strong>Update as soon as you can</strong> from Settings &gt; Updater. You will be asked to sign in once more.</p>
+    <p>We know of no case where any of these was used.</p>
+
+    <table>
+        <thead><tr><th>Severity</th><th>Count</th></tr></thead>
+        <tbody>
+            <tr><td><span class="sev critical">Critical</span></td><td>2</td></tr>
+            <tr><td><span class="sev high">High</span></td><td>10</td></tr>
+            <tr><td><span class="sev medium">Medium</span></td><td>13</td></tr>
+            <tr><td><span class="sev low">Low</span></td><td>4</td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>What we fixed</h2>
+
+    <h3><span class="sev critical">Critical</span></h3>
+    <h4>C-01 — Store apps could leave their sandbox</h4>
+    <p><code>server.js, lib/request-guard.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> An app from outside the trusted list could load itself on the desktop's own origin by writing its address differently, and then act with the signed-in user's rights. The same trick could read the owner's files and notes without signing in.</li>
+        <li><strong>Fix:</strong> Every check now works on the decoded, tidied address that will actually be served.</li>
+    </ul>
+    <h4>C-02 — Private data could be read without signing in</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Read requests with no session were treated as the owner's: the home backup, settings, calendar and logs could be downloaded by anything able to reach the kernel.</li>
+        <li><strong>Fix:</strong> Reading needs a session, like writing. Only what the sign-in, lock and boot screens need is public. ACode previews are the exception, see Still open.</li>
+    </ul>
+
+    <h3><span class="sev high">High</span></h3>
+    <h4>A-01 — The owner account could be taken over from the sign-in screen</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Email verification and password reset could be combined to set a new owner password without knowing the old one.</li>
+        <li><strong>Fix:</strong> Verification needs an administrator, and a reset is accepted only for the verified address.</li>
+    </ul>
+    <h4>A-02 — Administrator checks could be skipped</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Writing an address with capital letters or a final slash let a standard or guest account use administrator functions.</li>
+        <li><strong>Fix:</strong> Addresses are normalised once before every check.</li>
+    </ul>
+    <h4>A-03 — A web page could read the kernel</h4>
+    <p><code>server.js, lib/request-guard.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> The kernel accepted any host name, which allows DNS rebinding.</li>
+        <li><strong>Fix:</strong> Only this computer's names, IP addresses and names you list are accepted.</li>
+    </ul>
+    <h4>A-04 — A web page could start a system update or install an older version</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Some update addresses ran on a simple visit.</li>
+        <li><strong>Fix:</strong> The one-step address is gone, the others need a session and refuse requests from other pages, and an older version needs an explicit choice.</li>
+    </ul>
+    <h4>A-05 — Symbolic links led out of folders</h4>
+    <p><code>server.js, lib/safe-path.js, lib/acode-git.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> A link inside a Store app or a user's home could expose files elsewhere on the computer, including other accounts.</li>
+        <li><strong>Fix:</strong> The real location of a file is checked, and Git no longer creates links.</li>
+    </ul>
+    <h4>A-06 — Factory reset left data behind</h4>
+    <p><code>server.js, launcher.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> The owner's files, notes, chat sign-in and browser extensions survived a factory reset or Recovery erase.</li>
+        <li><strong>Fix:</strong> Both now erase them, after asking for the password.</li>
+    </ul>
+    <h4>A-07 — The lock screen could be bypassed</h4>
+    <p><code>desktop, lockscreen</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Reloading the desktop removed the lock, and the lock screen offered a way into fallback mode.</li>
+        <li><strong>Fix:</strong> The lock survives a reload, shortcuts and focus stay inside it, and Win+L locks.</li>
+    </ul>
+    <h4>A-08 — Websites got camera, microphone and other permissions without asking</h4>
+    <p><code>launcher.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Pages opened in Browser and Messaging were granted them automatically.</li>
+        <li><strong>Fix:</strong> They are refused until you allow them, site by site.</li>
+    </ul>
+    <h4>A-09 — Accounts shared website logins, chats and copied text</h4>
+    <p><code>launcher.js, desktop</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Every account, guest included, used the owner's web session.</li>
+        <li><strong>Fix:</strong> Each account has its own, the guest's is temporary, and the clipboard is cleared at sign-out.</li>
+    </ul>
+    <h4>A-10 — Notes could be seen by another account</h4>
+    <p><code>desktop/apps/notes</code></p>
+    <ul>
+        <li><strong>Impact:</strong> A copy kept in the browser was shown to the next account that opened Notes.</li>
+        <li><strong>Fix:</strong> The copy is kept per account.</li>
+    </ul>
+
+    <h3><span class="sev medium">Medium</span></h3>
+    <h4>M-01 — Wrong-password limit could be avoided; passwords could be 4 characters</h4>
+    <p><code>lib/session.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Guesses sent together were all checked, and another account's correct password reset the counter.</li>
+        <li><strong>Fix:</strong> Attempts are counted per account before checking. New passwords need 8 characters.</li>
+    </ul>
+    <h4>M-02 — Sessions stayed valid after a password change</h4>
+    <p><code>lib/session.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> A copied session kept working.</li>
+        <li><strong>Fix:</strong> Sessions end when the password changes.</li>
+    </ul>
+    <h4>M-03 — A fake downloaded update could be planted on a shared computer</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> On Linux and FreeBSD another system account could leave files the kernel would install.</li>
+        <li><strong>Fix:</strong> Only files owned by the kernel's own account are accepted.</li>
+    </ul>
+    <h4>M-04 — Standard and guest accounts could change the Wi-Fi</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Old addresses skipped the administrator rule.</li>
+        <li><strong>Fix:</strong> Removed or restricted.</li>
+    </ul>
+    <h4>M-05 — A Sandbox guest received the host's session</h4>
+    <p><code>lib/session.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Both used the same cookie name.</li>
+        <li><strong>Fix:</strong> Each port has its own.</li>
+    </ul>
+    <h4>M-06 — Recovery erased without the password and reported invented results</h4>
+    <p><code>recovery/</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Verify and Downgrade showed success without doing anything.</li>
+        <li><strong>Fix:</strong> Erasing asks for the password; actions that did nothing are gone.</li>
+    </ul>
+    <h4>M-07 — Installing an app could replace a system app</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> An app using a system app's ID overwrote it, and removing it deleted it.</li>
+        <li><strong>Fix:</strong> Those IDs are reserved.</li>
+    </ul>
+    <h4>M-08 — Restoring settings accepted any file</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> A wrong or prepared file could replace everything, protected switches included.</li>
+        <li><strong>Fix:</strong> Only a settings backup is accepted, and it cannot change passwords, accounts or protected switches.</li>
+    </ul>
+    <h4>M-09 — Untrusted names were inserted into pages as HTML</h4>
+    <p><code>desktop</code></p>
+    <ul>
+        <li><strong>Impact:</strong> A file, app or rule name could run script on the desktop.</li>
+        <li><strong>Fix:</strong> They are written as text.</li>
+    </ul>
+    <h4>M-10 — A look-alike chat address was trusted</h4>
+    <p><code>desktop</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Any address containing one old chat domain could unlock the desktop and read settings.</li>
+        <li><strong>Fix:</strong> The exception is removed: only the desktop's own origin is trusted.</li>
+    </ul>
+    <h4>M-11 — Errors showed folder paths</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Error pages included the full path of the installation.</li>
+        <li><strong>Fix:</strong> Errors are short JSON messages.</li>
+    </ul>
+    <h4>M-12 — Secrets and personal files could be committed or bundled</h4>
+    <p><code>.gitignore, installer/scripts/prepare.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> A developer's session key, settings or files could end up in Git or in an installer built on their PC.</li>
+        <li><strong>Fix:</strong> They are ignored, and the installer takes only files tracked by Git.</li>
+    </ul>
+    <h4>M-13 — A GitHub name that is not ours was trusted</h4>
+    <p><code>lib/app-trust.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Apps from the account <code>hyadeos</code> ran with full system trust. The project's account is <code>hyadeOSS</code>.</li>
+        <li><strong>Fix:</strong> Only the project's accounts are trusted.</li>
+    </ul>
+
+    <h3><span class="sev low">Low</span></h3>
+    <h4>B-01 — Parental limits were enforced by the desktop only</h4>
+    <p><code>lib/users.js, server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Another tab kept working outside the allowed hours or with a blocked app.</li>
+        <li><strong>Fix:</strong> The kernel enforces hours and blocked apps. Browser and Messaging are still blocked by the desktop.</li>
+    </ul>
+    <h4>B-02 — Keyring readable by other system accounts</h4>
+    <p><code>server.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> keys.json had no restricted file mode.</li>
+        <li><strong>Fix:</strong> Readable by its owner only.</li>
+    </ul>
+    <h4>B-03 — Large files could exhaust memory</h4>
+    <p><code>server.js, lib/zip.js</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Uploads and ZIP files were held or expanded without a limit.</li>
+        <li><strong>Fix:</strong> Uploads are streamed and unpacking has a ceiling.</li>
+    </ul>
+    <h4>B-04 — Tauri build: wide permissions</h4>
+    <p><code>src-tauri/</code></p>
+    <ul>
+        <li><strong>Impact:</strong> Its native commands were reachable from any local port.</li>
+        <li><strong>Fix:</strong> Limited to the kernel's address; the extra control server is removed.</li>
+    </ul>
+
+    <h2>Other protections added</h2>
+    <ul>
+        <li>Electron is updated to 44.13.3, with updates for <code>undici</code> and <code>semver</code>, which had published advisories.</li>
+        <li>Dependabot also watches the installer and the Tauri build, and a test keeps the two Electron versions equal.</li>
+        <li>Automation runs with the least permissions it needs, and third-party actions are pinned.</li>
+        <li>The kernel tests also run on a second Node version on Linux, and on Windows.</li>
+        <li>A <code>SECURITY.md</code> file says how to report a problem.</li>
+        <li>Updates remove system files that a release no longer has.</li>
+    </ul>
+
+    <h2>Still open</h2>
+    <ul>
+        <li><strong>Updates are not signed yet.</strong> They are only as safe as the project's GitHub account.</li>
+        <li><strong>ACode previews can still be read without signing in</strong> by anything that can reach the kernel on your computer. Closing this needs a change in ACode too. Do not keep passwords or keys inside ACode projects.</li>
+        <li>The lock screen protects the interface, not against someone using developer tools on your unlocked session.</li>
+        <li>The Spotify and Last.fm connections are shared between accounts.</li>
+        <li>A deleted account's website data stays on the computer until a factory reset.</li>
+        <li>Some tools used to build the Windows installer still have published advisories. They are not part of the installed system.</li>
+    </ul>
+
+    <h2>An earlier fix we had not listed</h2>
+    <p>hyadeOS 2.1.55 closed a way for a Store app to pass as a trusted one with a crafted repository address. It should have had a note here when it shipped.</p>
+
+    <h2>What to do</h2>
+    <ul>
+        <li>Update to hyadeOS 2.3.0 from Settings &gt; Updater.</li>
+        <li>If other people use the computer or your network could reach hyadeOS, change your password after updating.</li>
+        <li>On FreeBSD, copy the service file <code>freebsd/rc.d/hyadeos</code> again.</li>
+    </ul>
+    </main>
+
+    <footer class="site-foot">
+        <span>HyadeOS is free and open source.</span>
+        <nav aria-label="Footer">
+            <a href="../../get/index.html">Download</a>
+            <a href="../../developers/index.html">Developers</a>
+            <a href="../../demo/index.html">Demo</a>
+            <a href="../../compat/index.html">Compatibility</a>
+            <a href="../../security/index.html">Security</a>
+            <a href="../../privacy/index.html">Privacy</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
+            <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
+        </nav>
+    </footer>
+
+    <script src="../../theme/halo.js"></script>
+    <script src="../../theme/menu.js"></script>
+<script src="../../theme/holidays.js"></script>
+<script src="../../theme/holidays-ui.js"></script>
+</body>
+
+</html>

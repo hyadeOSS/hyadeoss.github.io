@@ -9,8 +9,13 @@
 <meta property="og:description" content="Try the HyadeOS desktop in your browser. Your files and settings stay on your computer.">
 <meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
 <meta property="og:url" content="https://hyadeoss.github.io/demo/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07050f">
 <link rel="canonical" href="https://hyadeoss.github.io/demo/">
-<link rel="icon" href="../reveal/hyadeos-logo.svg">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../reveal/fonts/fonts.css">
 <style>
   :root { --bg:#07050f; --panel:#0e0a1c; --ink:#f4f1fb; --soft:#c9c3dc; --line:#3a3159; --cyan:#00d4ff; color-scheme:dark; }
@@ -47,7 +52,7 @@
 <body>
 <header>
   <a class="logo" href="../" aria-label="HyadeOS"><img src="../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
-  <p class="note"><b data-en="Online demo." data-it="Demo online."></b> <span class="long" data-en="This is the real desktop. Your files, notes and settings stay in this browser; only the Store loads its app icons from GitHub." data-it="È il desktop vero. File, note e impostazioni restano in questo browser; solo lo Store carica da GitHub le icone delle app."></span></p>
+  <p class="note"><b data-en="Online demo." data-it="Demo online."></b> <span class="long" data-en="This is the real desktop. Your files, notes and settings stay in this browser; only the Store loads its app list and icons from GitHub." data-it="È il desktop vero. File, note e impostazioni restano in questo browser; solo lo Store carica da GitHub l’elenco e le icone delle app."></span></p>
   <div class="acts">
     <button type="button" id="reset" data-en="Reset" data-it="Azzera"></button>
     <button type="button" id="lang" aria-label="Language">IT</button>
@@ -106,7 +111,14 @@
     frame = document.createElement('iframe');
     frame.title = 'HyadeOS';
     frame.allow = 'fullscreen; clipboard-read; clipboard-write';
-    frame.addEventListener('load', function () { document.getElementById('loading').hidden = true; });
+    // the icons are one big font: keep the loading screen until it is there, or they show as words
+    frame.addEventListener('load', function () {
+      var loaded = frame, done = function () { if (loaded === frame) document.getElementById('loading').hidden = true; };
+      var fonts = loaded.contentDocument && loaded.contentDocument.fonts;
+      if (!fonts) return done();
+      fonts.load('24px "Material Symbols Outlined"').then(done, done);
+      setTimeout(done, 15000);
+    });
     frame.src = '/desktop/com.hyadeos.desktop.html';
     stage.appendChild(frame);
   }

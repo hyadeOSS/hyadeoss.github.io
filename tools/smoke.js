@@ -25,7 +25,8 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
-  const pages = ['/', '/get/', '/developers/', '/compat/', '/security/', '/security/100926/', '/privacy/'];
+  // every page of the sitemap; the demo has its own checks below
+  const pages = [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/hyadeoss\.github\.io([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => u !== '/demo/');
 
   // desktop and phone: loads, no console errors, no sideways scroll
   for (const [name, opts] of [['desktop', { viewport: { width: 1366, height: 768 } }], ['phone', devices['iPhone 13']]]) {
@@ -56,6 +57,28 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
     ok(open.some((h) => /compat/.test(h)) && open.some((h) => /developers/.test(h)) && open.length >= 6, `phone menu lists ${open.length} links`);
     const over = await p2.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     ok(!over, 'phone menu does not overflow'); await m.close(); }
+
+  // phone held sideways: the home title is below the header
+  { const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    for (const locale of ['en', 'it']) { const page = await ctx.newPage(); await page.addInitScript((l) => localStorage.setItem('hyadeosSiteLang', l), locale);
+      await page.goto(base + '/'); await page.waitForTimeout(1200);
+      const [title, header] = await page.evaluate(() => [document.getElementById('h1').getBoundingClientRect().top, document.querySelector('header').getBoundingClientRect().bottom]);
+      ok(title >= header, `sideways phone (${locale}): the title starts at ${Math.round(title)}, header ends at ${Math.round(header)}`); await page.close(); }
+    await ctx.close(); }
+
+  // without JavaScript the pages still have their text
+  { const ctx = await browser.newContext({ javaScriptEnabled: false }); const page = await ctx.newPage();
+    for (const u of ['/', '/get/']) { await page.goto(base + u); const n = (await page.innerText('main')).length; ok(n > 600, `without JavaScript ${u} shows ${n} characters`); }
+    await ctx.close(); }
+
+  // Italian: the choice made on one page holds on the next
+  { const ctx = await browser.newContext(); const page = await ctx.newPage();
+    await page.goto(base + '/'); await page.click('#lang');
+    ok(await page.evaluate(() => [...document.querySelectorAll('.pins .tag, .frame img')].every((e) => { const it = e.dataset.it || e.dataset.itAlt; return !it || (e.tagName === 'IMG' ? e.alt : e.textContent) === it; })), 'home labels drawn by script are in Italian too');
+    for (const u of ['/get/', '/compat/', '/privacy/', '/developers/']) { await page.goto(base + u);
+      ok(await page.evaluate(() => document.documentElement.lang === 'it' && /Scarica/.test(document.querySelector('header .dl').textContent)), `${u} follows the Italian choice`); }
+    await page.click('#lang'); ok((await page.textContent('header .dl')) === 'Download', 'and goes back to English');
+    await ctx.close(); }
 
   // holidays: decorated all day by the visitor's clock, starting and stopping at midnight on an open page
   { const desk = { viewport: { width: 1366, height: 768 } };
@@ -155,9 +178,25 @@ const ok = (cond, msg) => { console.log((cond ? 'ok   ' : 'FAIL ') + msg); if (!
   { const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage();
     await page.goto(base + '/demo/', { waitUntil: 'load' });
     const frame = page.frameLocator('iframe');
+    const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
     await frame.locator('[data-popup]').first().waitFor({ state: 'attached', timeout: 30000 });
     ok(true, 'demo desktop boots');
     const mk = (n) => page.evaluate(async (n) => { await fetch('/api/system/files/create-folder', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path: '/home', name: n }) }); return (await (await fetch('/api/system/files?path=/home')).json()); }, n);
+    const post = (u) => page.evaluate(async (u) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, u);
+    for (const u of ['/api/users/create', '/api/system/factory-reset', '/set-password', '/api/unknown']) ok((await post(u)) === 501, `demo does not pretend to do ${u}`);
+    const trashed = await page.evaluate(async () => {
+      const post = async (u, body) => (await fetch('/api/system/files' + u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
+      await fetch('/api/system/files/upload-raw?path=/home/Documents&name=a.txt&conflict=rename', { method: 'POST', body: 'hello' });
+      await post('/transfer', { fromPath: '/home/Documents', toPath: '/home/Downloads', names: ['a.txt'], mode: 'copy' });
+      await post('/trash', { path: '/home/Documents', names: ['a.txt'] });
+      const items = (await (await fetch('/api/system/files/trash')).json()).items;
+      await post('/trash/restore', { ids: items.map((i) => i.id) });
+      return [items.length, await (await fetch('/api/system/files/raw?path=/home/Documents&name=a.txt')).text(), await (await fetch('/api/system/files/raw?path=/home/Downloads&name=a.txt')).text()];
+    });
+    ok(trashed.join() === '1,hello,hello', `demo uploads, copies, trashes and restores files (${trashed})`);
+    const version = await page.evaluate(async () => (await (await fetch('/api/system/about')).json()).version);
+    ok(version === fs.readFileSync(path.join(root, 'demo/os/VERSION'), 'utf8').trim(), `demo reports its real version ${version}`);
+    ok(!errors.length, `demo desktop has no page errors ${errors}`);
     const before = JSON.stringify(await mk('Trip'));
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500);
     const after = await page.evaluate(async () => JSON.stringify(await (await fetch('/api/system/files?path=/home')).json()));
