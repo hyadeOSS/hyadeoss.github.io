@@ -5,12 +5,12 @@ Where each item stands for this site (`hyadeoss.github.io`). The kernel (`hyadeO
 | Item | Status | Where |
 |---|---|---|
 | CI/CD | Done | `.github/workflows/check.yml` on every PR and push; GitHub Pages deploys `main`. Kernel: `tests.yml`, `check-version.yml`, `check-locales.yml` |
-| Unit tests | Done | `node tools/check-site.js` (links, metadata, sitemap, secrets, size budget). Kernel: `npm test` |
-| Smoke tests | Done | `node tools/smoke.js` loads every page, boots the demo. Kernel: `test/kernel.smoke.test.js` |
+| Unit tests | Done | `node tools/check-site.js` (links, metadata, sitemap, secrets, size budget), `node tools/test-compat.js`. Kernel: `npm test` |
+| Smoke tests | Done | `node tools/smoke.js` loads every page of the sitemap, checks both languages, a sideways phone, no JavaScript, and boots the demo. Kernel: `test/kernel.smoke.test.js` |
 | Regression tests | Done | the smoke run keeps the demo's persistence and Reset working; the kernel has one test file per fixed bug |
 | SEO and AEO | Done | `sitemap.xml`, `robots.txt`, canonical, description and Open Graph on every page, JSON-LD `SoftwareApplication` on the home page |
 | Alerting | Done | `.github/workflows/uptime.yml` opens an issue "Site check failed" and closes it when the site recovers (needs Issues enabled on the repo) |
-| Performance monitoring | Done | the same workflow flags slow (over 4 s) or heavy pages; `check-site.js` enforces a page and image size budget |
+| Performance monitoring | Done | the same workflow flags slow (over 4 s) or heavy pages and a release or Store catalog behind the source; `check-site.js` enforces a page and image size budget |
 | Analytics | Not added | needs a choice of service; the site sets no tracking today (see `privacy/`) |
 | Auth on every endpoint | N/A for the site | static files, no endpoints. Kernel: audited in bulletin 100926 |
 | Dependency audit | Done | the site has no npm dependencies; Dependabot watches the GitHub Actions. Kernel: `npm audit` |

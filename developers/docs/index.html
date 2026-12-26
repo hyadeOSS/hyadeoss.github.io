@@ -4,9 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>hyadeOS - Developer Docs</title>
+    <title data-it="hyadeOS - Documentazione per sviluppatori">hyadeOS - Developer Docs</title>
     <link rel="canonical" href="https://hyadeoss.github.io/developers/docs/">
-    <link rel="icon" href="../../reveal/hyadeos-logo.svg">
+    <link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
     <meta name="theme-color" content="#07050f">
     <meta property="og:type" content="website">
     <meta property="og:title" content="hyadeOS - Developer Docs">
@@ -459,24 +461,24 @@
 </head>
 
 <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-it="Vai al contenuto">Skip to content</a>
 
     <header class="site-head">
         <a class="logo" href="../../" aria-label="HyadeOS"><img src="../../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
         <nav aria-label="Main">
-            <a href="../../developers/index.html">Developers</a>
-            <a href="../../compat/index.html">Compatibility</a>
-            <a href="../../security/index.html">Security</a>
+            <a href="../../developers/index.html" data-it="Sviluppatori">Developers</a>
+            <a href="../../compat/index.html" data-it="Compatibilità">Compatibility</a>
+            <a href="../../security/index.html" data-it="Sicurezza">Security</a>
             <a href="../../demo/index.html">Demo</a>
-            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
-            <a class="dl" href="../../get/index.html">Download</a>
+            <a class="dl" href="../../get/index.html" data-it="Scarica">Download</a>
         </nav>
     </header>
 
     <div class="docs">
         <details class="toc" id="toc" open>
-            <summary>On this page</summary>
+            <summary data-it="In questa pagina">On this page</summary>
             <nav aria-label="Documentation sections">
                 <ol>
                     <li><a href="#overview"><span>00</span>What is a hyadeOS app</a></li>
@@ -484,7 +486,7 @@
                     <li><a href="#first-app"><span>02</span>Your first app with ACode</a></li>
                     <li><a href="#anatomy"><span>03</span>Anatomy of an app</a></li>
                     <li><a href="#shell"><span>04</span>Talking to the shell</a></li>
-                    <li><a href="#sdk"><span>05</span>System SDK</a></li>
+                    <li><a href="#sdk"><span>05</span>App SDK</a></li>
                     <li><a href="#security"><span>06</span>Security model</a></li>
                     <li><a href="#shipping"><span>07</span>Shipping your app</a></li>
                     <li><a href="#updates"><span>08</span>Updates</a></li>
@@ -497,11 +499,12 @@
 
         <main id="main" class="content">
             <header class="fade-element">
-                <div class="kicker">Sector DEV — Documentation</div>
-                <h1 class="scan">Build for hyadeOS</h1>
-                <p class="lede">Everything you need to go from an empty folder to an app in the Store: setting up
+                <div class="kicker" data-it="Documentazione">Sector DEV — Documentation</div>
+                <h1 class="scan" data-it="Sviluppa per hyadeOS">Build for hyadeOS</h1>
+                <p class="lede" data-it="Tutto quello che serve per passare da una cartella vuota a un’app nello Store: preparare hyadeOS per lo sviluppo, creare con ACode, parlare con il desktop e pubblicare gli aggiornamenti.">Everything you need to go from an empty folder to an app in the Store: setting up
                     hyadeOS for development, building with ACode, talking to the desktop, and publishing updates.</p>
-                <div class="meta"><span>Applies to: development / stable</span><span>Node.js 22.12+</span></div>
+                <div class="meta"><span data-it="Vale per: development / stable">Applies to: development / stable</span><span>Node.js 22.12+</span></div>
+                <p class="note panel" lang="it" id="english-note" hidden>La documentazione tecnica qui sotto è in inglese.</p>
             </header>
 
             <!-- 00 -->
@@ -528,8 +531,8 @@
                         <tbody>
                             <tr>
                                 <td>System / first-party</td>
-                                <td>Built into the OS, or installed from a <code>hyadeOS</code> or
-                                    <code>mariowstech</code> GitHub repo</td>
+                                <td>Built into the OS, or installed from a <code>hyadeOSS</code> or
+                                    <code>mariowstech</code> GitHub repo (or <code>mariowos/acode</code>)</td>
                                 <td>The shell's origin</td>
                                 <td>Yes (<code>fetch('/api/...')</code>)</td>
                             </tr>
@@ -537,13 +540,16 @@
                                 <td>Third-party</td>
                                 <td>Any other GitHub owner, or sideloaded from your home folder</td>
                                 <td>Its own isolated origin</td>
-                                <td>No: only the three shell messages in <a href="#shell">section 04</a></td>
+                                <td>No. It can use the three shell messages in <a href="#shell">section 04</a> and the
+                                    <a href="#sdk">App SDK</a>, with the permissions the user grants</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
                 <p>So most community apps should be <strong>self-contained web apps</strong>: plain HTML, CSS and
-                    JavaScript, with their own data in <code>localStorage</code> or a web service of their own.</p>
+                    JavaScript, with their own data in <code>localStorage</code> or a web service of their own. When they
+                    need the system (the user's Documents, the theme, the clipboard), they ask through the
+                    <a href="#sdk">App SDK</a>.</p>
             </section>
 
             <!-- 01 -->
@@ -600,8 +606,8 @@ npm run boot:status    <span class="c"># check the current mode</span></code></p
 
                 <h3>Repository layout</h3>
                 <p>In <code>development</code> the OS lives in <code>system/</code>. The <code>stable</code> repo has
-                    the same files at its root (and no <code>start-os</code> script). Either way,
-                    <code>electron launcher.js</code> boots it and spawns <code>node server.js</code>.</p>
+                    the same files at its root. There <code>npm start</code> runs the kernel alone, to use in a browser, and
+                    <code>npm run start-os</code> opens it in Electron.</p>
                 <div class="tree">development/
 ├── system/
 │   ├── launcher.js          <span class="c">Electron entry point</span>
@@ -721,6 +727,7 @@ acode run</code></pre>
 ├── index.html     <span class="c">required: the window's content; its &lt;title&gt; is the app name</span>
 ├── icon.png       <span class="c">app icon, fetched from the repo root on install</span>
 ├── version.json   <span class="c">{"version": "1.2.0"}: enables Store updates</span>
+├── hyadeos.json   <span class="c">optional: permissions, category, widgets (section 05)</span>
 ├── EULA.txt       <span class="c">shown before install (or LICENSE / LICENSE.txt / EULA)</span>
 ├── style.css
 ├── app.js
@@ -748,7 +755,8 @@ acode run</code></pre>
             <section id="shell">
                 <h2><span class="num">04</span>Talking to the shell</h2>
                 <p>Your app runs in an iframe inside the desktop. It talks to the desktop with
-                    <code>window.parent.postMessage</code>. Any app, isolated or not, can send these three messages:</p>
+                    <code>window.parent.postMessage</code>. Any app, isolated or not, can send these three messages without
+                    asking for anything (the <a href="#sdk">App SDK</a> wraps them too):</p>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -811,8 +819,90 @@ document.getElementById("quit").addEventListener("click", () => {
 
             <!-- 05 -->
             <section id="sdk">
-                <h2><span class="num">05</span>System SDK</h2>
-                <p>System apps share a few helper scripts from <code>/desktop/assets/</code>. They are served on the
+                <h2><span class="num">05</span>App SDK</h2>
+                <p>The App SDK (version 2.0.0) is how a Store app, isolated or not, asks the desktop to do something for
+                    it. Your app never calls the system API itself: the desktop checks what the user allowed, does the
+                    work and answers. Load it from the system, or copy
+                    <a href="https://github.com/hyadeOSS/stable/blob/main/desktop/assets/sdk/hyadeos-app.js">hyadeos-app.js</a>
+                    into your app:</p>
+                <div class="code">
+                    <div class="code-head"><span>index.html</span><button class="copy" type="button">Copy</button></div>
+                    <pre><code>&lt;script src="/desktop/assets/sdk/hyadeos-app.js"&gt;&lt;/script&gt;</code></pre>
+                </div>
+
+                <h3>hyadeos.json</h3>
+                <p>Put it at the root of your repo to say what the app needs. The Store shows the permissions before
+                    installing, the user chooses, and can change the choice later in <strong>Store › Installed</strong>.
+                    Without it the app gets no permissions and the category <code>other</code>.</p>
+                <div class="code">
+                    <div class="code-head"><span>hyadeos.json</span><button class="copy" type="button">Copy</button></div>
+                    <pre><code>{
+    "permissions": ["files.documents", "theme"],
+    "category": "productivity",
+    "widgets": []
+}</code></pre>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Permission</th><th>Lets the app</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>files.documents</code></td><td>Read and save files in the Documents folder</td></tr>
+                            <tr><td><code>files.pictures</code></td><td>Read and save pictures in the Pictures folder</td></tr>
+                            <tr><td><code>theme</code></td><td>Follow the accent color and theme</td></tr>
+                            <tr><td><code>storage</code></td><td>Keep its own data on the computer</td></tr>
+                            <tr><td><code>clipboard.write</code></td><td>Copy text to the clipboard</td></tr>
+                            <tr><td><code>open-url</code></td><td>Open <code>https://</code> pages in the Browser</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Notifications and control of the app's own window are always allowed. Categories:
+                    <code>productivity</code>, <code>utilities</code>, <code>games</code>, <code>education</code>,
+                    <code>entertainment</code>, <code>social</code>, <code>graphics</code>, <code>developer</code>,
+                    <code>lifestyle</code>, <code>other</code>. Up to four <code>widgets</code> are read and checked, and
+                    are reserved for the desktop's widget area.</p>
+
+                <h3>Calls</h3>
+                <p>Every call returns a Promise.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Call</th><th>Does</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>hyadeOS.notify(title, message)</code></td><td>Shows a system notification</td></tr>
+                            <tr><td><code>hyadeOS.window.setTitle(title)</code></td><td>Adds text after the app name in the title bar</td></tr>
+                            <tr><td><code>hyadeOS.window.toggleMaximize()</code> / <code>close()</code></td><td>Maximizes or closes the app window</td></tr>
+                            <tr><td><code>hyadeOS.info()</code> / <code>hasPermission(id)</code></td><td>The app ID, SDK version and granted permissions</td></tr>
+                            <tr><td><code>hyadeOS.files.list(folder, path)</code></td><td>Lists <code>"documents"</code> or <code>"pictures"</code></td></tr>
+                            <tr><td><code>hyadeOS.files.read(folder, path, { as })</code></td><td>Reads as <code>"text"</code>, <code>"blob"</code> or <code>"dataUrl"</code></td></tr>
+                            <tr><td><code>hyadeOS.files.write(folder, path, data, { overwrite })</code></td><td>Saves a string, Blob or ArrayBuffer</td></tr>
+                            <tr><td><code>hyadeOS.theme.apply()</code></td><td>Sets <code>--mw-accent</code>, <code>--mw-accent-on</code>, <code>--mw-accent-text</code> and keeps them current</td></tr>
+                            <tr><td><code>hyadeOS.storage.get / set / remove / keys / clear</code></td><td>The app’s own storage, in its <code>localStorage</code></td></tr>
+                            <tr><td><code>hyadeOS.clipboard.write(text)</code></td><td>Copies text</td></tr>
+                            <tr><td><code>hyadeOS.openUrl(url)</code></td><td>Opens an <code>https://</code> page</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="code">
+                    <div class="code-head"><span>app.js</span><button class="copy" type="button">Copy</button></div>
+                    <pre><code>await hyadeOS.files.write("documents", "My App/list.txt", "milk");
+const text = await hyadeOS.files.read("documents", "My App/list.txt");
+
+try {
+    await hyadeOS.clipboard.write(text);
+} catch (error) {
+    if (error.code !== "permission-denied") throw error;
+}</code></pre>
+                </div>
+                <p>Error codes: <code>permission-denied</code>, <code>bad-request</code>, <code>too-large</code>,
+                    <code>not-found</code>, <code>exists</code>, <code>rate-limited</code>, <code>timeout</code>,
+                    <code>unavailable</code>, <code>unknown-method</code>, <code>failed</code>. Text files are limited to
+                    2 million characters and other files to 10 MB. Apps cannot save programs, scripts or web pages.</p>
+
+                <h3>Helper scripts for system apps</h3>
+                <p>System apps also share a few helper scripts from <code>/desktop/assets/</code>. They are served on the
                     shell's origin, so <strong>a third-party app can't rely on them</strong>: copy what you need into
                     your own app instead.</p>
 
@@ -926,7 +1016,7 @@ const pw = await mDialog.prompt("Password:", { type: "password" }); <span class=
                 <h2><span class="num">06</span>Security model</h2>
                 <p>Knowing these rules up front saves you from "why doesn't my fetch work" moments.</p>
                 <h3>Third-party apps are isolated</h3>
-                <p>An app installed from a GitHub owner other than <code>hyadeOS</code> / <code>mariowstech</code>, or
+                <p>An app installed from a GitHub owner other than <code>hyadeOSS</code> / <code>mariowstech</code>, or
                     sideloaded from your home folder, runs on its own origin instead of as a same-origin iframe. The
                     browser keeps it away from the shell's page, cookies and storage, and:</p>
                 <ul>
@@ -935,6 +1025,7 @@ const pw = await mDialog.prompt("Password:", { type: "password" }); <span class=
                     </li>
                     <li>its files are <strong>not served on the shell's origin</strong>, so it can't sneak back in.</li>
                 </ul>
+                <p>What it can still ask for goes through the <a href="#sdk">App SDK</a>, one permission at a time.</p>
                 <h3>Dangerous actions ask for the password</h3>
                 <p>Remote commands, recovery debugging, factory reset, restore and clearing the password re-check the
                     account password at the route itself, so a rogue app can't trigger them. Installing and removing
@@ -976,7 +1067,7 @@ store add page.html --id notes2</code></pre>
 
                 <h3>C. List it in the Store</h3>
                 <p>The Store shows a catalog that merges the official remote list from
-                    <a href="https://github.com/hyadeOSS/store-catalog">hyadeOS/store-catalog</a> with the local
+                    <a href="https://github.com/hyadeOSS/store">hyadeOSS/store</a> with the local
                     <code>store-catalog.json</code>. To add your app to your own machine's Store:</p>
                 <div class="code">
                     <div class="code-head"><span>hyadeOS terminal</span><button class="copy"
@@ -1004,7 +1095,8 @@ store add page.html --id notes2</code></pre>
                 <div class="note panel">
                     <span class="note-tag">Before you submit</span>
                     <p>Check that <code>index.html</code> sits at the repo root, the app works with no system API access
-                        (it will install as third-party), <code>icon.png</code> and <code>version.json</code> are in
+                        (it will install as third-party; ask for what it needs in
+                        <code>hyadeos.json</code>), <code>icon.png</code> and <code>version.json</code> are in
                         place, and your licence is in <code>LICENSE</code> or <code>EULA.txt</code>. Ask on
                         <a href="https://discord.gg/QxjDUeQGMu">Discord</a> if you're unsure how to get listed.</p>
                 </div>
@@ -1207,7 +1299,8 @@ node tools/check-locales.js --missing fr <span class="c"># what's left to transl
                 <h3>My app works in ACode's preview but not once installed</h3>
                 <p>It probably calls <code>/api/...</code> or loads <code>/desktop/assets/...</code>. The preview runs
                     on the shell's origin, but a third-party install is isolated (<a href="#security">section 06</a>).
-                    Bundle your own scripts and keep data in <code>localStorage</code>.</p>
+                    Bundle your own scripts, keep data in <code>localStorage</code>, and use the <a href="#sdk">App SDK</a>
+                    for files, theme and clipboard.</p>
                 <h3>"is a built-in app and cannot be replaced"</h3>
                 <p>Your app ID matches a system app's folder. Pick another ID with <code>--id</code>.</p>
                 <h3>"Only https github.com repository URLs are allowed"</h3>
@@ -1234,15 +1327,15 @@ node tools/check-locales.js --missing fr <span class="c"># what's left to transl
     </div>
 
     <footer class="site-foot">
-        <span>HyadeOS is free and open source.</span>
+        <span data-it="HyadeOS è libero e open source.">HyadeOS is free and open source.</span>
         <nav aria-label="Footer">
-            <a href="../../get/index.html">Download</a>
-            <a href="../../developers/index.html">Developers</a>
+            <a href="../../get/index.html" data-it="Scarica">Download</a>
+            <a href="../../developers/index.html" data-it="Sviluppatori">Developers</a>
             <a href="../../demo/index.html">Demo</a>
-            <a href="../../compat/index.html">Compatibility</a>
-            <a href="../../security/index.html">Security</a>
+            <a href="../../compat/index.html" data-it="Compatibilità">Compatibility</a>
+            <a href="../../security/index.html" data-it="Sicurezza (in inglese)">Security</a>
             <a href="../../privacy/index.html">Privacy</a>
-            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
             <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
         </nav>
@@ -1285,6 +1378,17 @@ node tools/check-locales.js --missing fr <span class="c"># what's left to transl
         mobile.addEventListener('change', syncToc);
         links.forEach(a => a.addEventListener('click', () => { if (mobile.matches) toc.open = false; }));
     </script>
+    <script>
+        /* the technical text stays English: say so to Italian readers, and mark it as English */
+        document.addEventListener('hyadelang', englishNote);
+        function englishNote() {
+            const it = window.hyadeLang.get() === 'it';
+            document.getElementById('english-note').hidden = !it;
+            document.querySelectorAll('.content > section').forEach(el => { el.lang = 'en'; });
+        }
+    </script>
+    <script src="../../theme/lang.js"></script>
+    <script>englishNote();</script>
     <script src="../../theme/menu.js"></script>
 <script src="../../theme/holidays.js"></script>
 <script src="../../theme/holidays-ui.js"></script>

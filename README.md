@@ -13,12 +13,14 @@ Plain static files, no build step. Preview with `python3 -m http.server` and ope
 
 ```bash
 node tools/check-site.js                        # links, metadata, sitemap, secrets, size budget
+node tools/test-compat.js                       # which systems the compatibility check approves
 npm i --no-save playwright && npx playwright install chromium
 node tools/smoke.js                             # browser checks: desktop, phone, slow network, demo
 ```
 
 - Pull requests are checked by `.github/workflows/check.yml`; nothing is merged without a green run.
-- `uptime.yml` watches the live site every six hours and opens an issue if it breaks.
+- `uptime.yml` watches the live site every six hours and opens an issue if it breaks, or if the latest release or the Store catalog stays behind the source.
+- Pages are in English and Italian: the English text is in the HTML, the Italian one in `data-it` next to it (`theme/lang.js`). Security bulletins and the developer docs are in English only.
 - The online demo is described in [`demo/README.md`](demo/README.md).
 - The state of the launch checklist (tests, SEO, privacy, accessibility, rollback) is in [`docs/CHECKLIST.md`](docs/CHECKLIST.md).
 

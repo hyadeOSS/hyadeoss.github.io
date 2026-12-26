@@ -1,5 +1,6 @@
-# Alerting and performance watch for the live site. Every 6 hours it fetches the public pages;
-# a failure, a slow answer or a page over budget opens (or updates) an issue titled
+# Alerting and performance watch for the live site. Every 6 hours it fetches the public pages and
+# compares the published release and Store catalog with the source. A failure, a slow answer, a page
+# over budget or a release or catalog left behind opens (or updates) an issue titled
 # "Site check failed". The issue closes by itself once a later run passes.
 name: Uptime and speed
 
@@ -18,6 +19,8 @@ jobs:
     steps:
       - name: Fetch the pages
         id: fetch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
           base=https://hyadeoss.github.io
@@ -32,6 +35,23 @@ jobs:
             elif [ "$(echo "$t > 4" | bc -l)" = 1 ]; then echo "SLOW $line" >> report.txt
             elif [ "$size" -gt 450000 ] && [ "$p" != /demo/os/desktop/com.hyadeos.desktop.html ]; then echo "HEAVY $line" >> report.txt; fi
           done
+
+          # What people download and install must not fall behind the source.
+          raw=https://raw.githubusercontent.com/hyadeOSS
+          api=https://api.github.com/repos/hyadeOSS/stable
+          auth="Authorization: Bearer $GH_TOKEN"
+          version=$(curl -sSf --max-time 20 "$raw/stable/main/version.json" | jq -r .version || true)
+          release=$(curl -sSf --max-time 20 -H "$auth" "$api/releases/latest" | jq -r '.tag_name | ltrimstr("v")' || true)
+          changed=$(curl -sSf --max-time 20 -H "$auth" "$api/commits?path=version.json&per_page=1" | jq -r '.[0].commit.committer.date' || true)
+          echo "version.json=$version release=$release changed=$changed"
+          if [ -z "$version" ] || [ -z "$release" ] || [ -z "$changed" ]; then echo "FAIL could not read the stable version or release" >> report.txt
+          elif [ "$version" != "$release" ] && [ $(( $(date +%s) - $(date -d "$changed" +%s) )) -gt 604800 ]; then
+            echo "BEHIND the latest release is $release, the source has been $version for over a week" >> report.txt; fi
+          # every app shipped with the system is in the published Store catalog (Tiles is discontinued)
+          shipped=$(curl -sSf --max-time 20 "$raw/stable/main/store-catalog.json" | jq -c '[.[].id] - ["tiles"]' || true)
+          missing=$(curl -sSf --max-time 20 "$raw/store/main/store-catalog.json" | jq -r --argjson s "${shipped:-null}" '$s - [.[].id] | join(" ")' || echo unreadable)
+          if [ -z "$shipped" ] || [ -n "$missing" ]; then echo "BEHIND Store catalog (hyadeOSS/store): ${missing:-the shipped list is unreadable}" >> report.txt; fi
+
           if [ -s report.txt ]; then echo "failed=true" >> "$GITHUB_OUTPUT"; fi
       - name: Open or update the alert issue
         if: steps.fetch.outputs.failed == 'true'

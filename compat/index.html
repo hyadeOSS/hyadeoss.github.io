@@ -4,13 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>hyadeOS - Can your old PC live again?</title>
+    <title data-it="hyadeOS - Il tuo vecchio PC può rinascere?">hyadeOS - Can your old PC live again?</title>
     <meta property="og:image" content="https://hyadeoss.github.io/reveal/shot-desktop.webp">
     <link rel="canonical" href="https://hyadeoss.github.io/compat/">
-    <link rel="icon" href="../reveal/hyadeos-logo.svg">
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
     <meta name="theme-color" content="#07050f">
-    <meta name="description" content="Find out in ten seconds if your old PC can run hyadeOS. It runs in your browser: nothing is sent anywhere.">
+    <meta name="description" content="Find out in ten seconds if your old PC can run hyadeOS. It runs in your browser: nothing is sent anywhere." data-it-content="Scopri in dieci secondi se il tuo vecchio PC può usare hyadeOS. Gira nel browser: non viene inviato nulla.">
     <meta property="og:title" content="Can your old PC live again?">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hyadeoss.github.io/compat/">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:description" content="A ten-second check that runs in your browser. Nothing is sent anywhere.">
     <link rel="stylesheet" href="../reveal/fonts/fonts.css">
     <link rel="stylesheet" href="../theme/mw-design.css">
@@ -123,33 +128,33 @@
 </head>
 
 <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-it="Vai al contenuto">Skip to content</a>
 
     <header class="site-head">
         <a class="logo" href="../" aria-label="HyadeOS"><img src="../reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
         <nav aria-label="Main">
-            <a href="../developers/index.html">Developers</a>
-            <a href="../compat/index.html" aria-current="page">Compatibility</a>
-            <a href="../security/index.html">Security</a>
+            <a href="../developers/index.html" data-it="Sviluppatori">Developers</a>
+            <a href="../compat/index.html" aria-current="page" data-it="Compatibilità">Compatibility</a>
+            <a href="../security/index.html" data-it="Sicurezza">Security</a>
             <a href="../demo/index.html">Demo</a>
-            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
-            <a class="dl" href="../get/index.html">Download</a>
+            <a class="dl" href="../get/index.html" data-it="Scarica">Download</a>
         </nav>
     </header>
 
     <main id="main">
         <section class="hero">
-            <div class="kicker center">Sector CK — Compatibility</div>
-            <h1>Can your old PC<span class="big-word scan">live again?</span></h1>
-            <p class="lead">Find out in ten seconds if this computer can run hyadeOS, and what it could become:
+            <div class="kicker center" data-it="Compatibilità">Sector CK — Compatibility</div>
+            <h1 data-it="Il tuo vecchio PC può&lt;span class=&quot;big-word scan&quot;&gt;rinascere?&lt;/span&gt;">Can your old PC<span class="big-word scan">live again?</span></h1>
+            <p class="lead" data-it="Scopri in dieci secondi se questo computer può usare hyadeOS e cosa potrebbe diventare: un PC condiviso, un box per la TV, il PC dei nonni. Apri questa pagina sul vecchio PC.">Find out in ten seconds if this computer can run hyadeOS, and what it could become:
                 a shared PC, a TV box, a PC for grandparents. Open this page on the old PC.</p>
             <div class="btn-group">
-                <button type="button" id="check" class="btn btn-primary">Check this PC</button>
+                <button type="button" id="check" class="btn btn-primary" data-it="Controlla questo PC">Check this PC</button>
             </div>
-            <p class="fine-print">The check runs entirely in your browser. Nothing is sent anywhere and nothing is
+            <p class="fine-print" data-it="Il controllo avviene tutto nel tuo browser. Non viene inviato né salvato nulla.">The check runs entirely in your browser. Nothing is sent anywhere and nothing is
                 stored.</p>
-            <noscript><p class="fine-print">This check needs JavaScript, and only uses it inside your browser.</p></noscript>
+            <noscript><p class="fine-print" data-it="Questo controllo richiede JavaScript e lo usa solo dentro il tuo browser.">This check needs JavaScript, and only uses it inside your browser.</p></noscript>
         </section>
 
         <div id="result" hidden aria-live="polite">
@@ -162,58 +167,60 @@
             </section>
 
             <section class="panel block" style="margin-top:1.5rem">
-                <h2>What we saw</h2>
+                <h2 data-it="Cosa abbiamo visto">What we saw</h2>
                 <div id="factors"></div>
             </section>
 
             <section class="panel block" style="margin-top:1.5rem">
-                <h2>What it could become</h2>
+                <h2 data-it="Cosa potrebbe diventare">What it could become</h2>
                 <ul class="roles" id="roles"></ul>
             </section>
 
             <section class="panel block" style="margin-top:1.5rem" id="warnings-box" hidden>
-                <h2>Good to know</h2>
+                <h2 data-it="Da sapere">Good to know</h2>
                 <ul class="warnings" id="warnings"></ul>
             </section>
 
             <section class="panel block" style="margin-top:1.5rem">
-                <h2>Share the result</h2>
+                <h2 data-it="Condividi il risultato">Share the result</h2>
                 <div class="share-row">
-                    <button type="button" id="share" class="btn btn-primary">Share</button>
-                    <button type="button" id="save-image" class="btn">Save image</button>
-                    <a href="../get/index.html" class="btn">Download hyadeOS</a>
+                    <button type="button" id="share" class="btn btn-primary" data-it="Condividi">Share</button>
+                    <button type="button" id="save-image" class="btn" data-it="Salva immagine">Save image</button>
+                    <a href="../get/index.html" class="btn" data-it="Scarica hyadeOS">Download hyadeOS</a>
+                    <a href="../get/index.html#linux" class="btn" data-it="Linux, macOS, FreeBSD">Linux, macOS, FreeBSD</a>
                     <span id="share-status" role="status"></span>
                 </div>
-                <p class="fine-print">The image and the text hold only the score and the verdict, not your hardware.</p>
+                <p class="fine-print" data-it="L’immagine e il testo contengono solo il punteggio e il giudizio, non il tuo hardware.">The image and the text hold only the score and the verdict, not your hardware.</p>
             </section>
         </div>
 
         <section class="panel block how">
-            <h2>How accurate is this?</h2>
-            <p>It is an estimate. A web page cannot see your exact memory (browsers round it and stop at 8 GB), your
+            <h2 data-it="Quanto è preciso?">How accurate is this?</h2>
+            <p data-it="È una stima. Una pagina web non vede la memoria esatta (i browser la arrotondano e si fermano a 8 GB), il modello del processore né il TPM. Mettiamo insieme quello che si vede: memoria, thread del processore, se la scheda grafica è usata e il sistema.">It is an estimate. A web page cannot see your exact memory (browsers round it and stop at 8 GB), your
                 processor model or your TPM. We combine what it can see: memory, processor threads, whether the
                 graphics card is in use, and the system.</p>
-            <p>Roles marked <strong>Planned</strong> are not in hyadeOS yet. The shared or kids PC works today
+            <p data-it="I ruoli indicati &lt;strong&gt;In programma&lt;/strong&gt; non ci sono ancora in hyadeOS. Il PC condiviso o per bambini funziona già con l’account ospite e i limiti di tempo. Per una risposta vera, &lt;a href=&quot;../get/index.html&quot;&gt;prova hyadeOS&lt;/a&gt; sul computer.">Roles marked <strong>Planned</strong> are not in hyadeOS yet. The shared or kids PC works today
                 with the guest account and time limits. For a real answer, <a href="../get/index.html">try hyadeOS</a>
                 on the machine.</p>
         </section>
     </main>
 
     <footer class="site-foot">
-        <span>HyadeOS is free and open source.</span>
+        <span data-it="HyadeOS è libero e open source.">HyadeOS is free and open source.</span>
         <nav aria-label="Footer">
-            <a href="../get/index.html">Download</a>
-            <a href="../developers/index.html">Developers</a>
+            <a href="../get/index.html" data-it="Scarica">Download</a>
+            <a href="../developers/index.html" data-it="Sviluppatori">Developers</a>
             <a href="../demo/index.html">Demo</a>
-            <a href="../compat/index.html">Compatibility</a>
-            <a href="../security/index.html">Security</a>
+            <a href="../compat/index.html" data-it="Compatibilità">Compatibility</a>
+            <a href="../security/index.html" data-it="Sicurezza (in inglese)">Security</a>
             <a href="../privacy/index.html">Privacy</a>
-            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener">Docs</a>
+            <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
             <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
             <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
         </nav>
     </footer>
 
+    <script src="../theme/lang.js"></script>
     <script src="compat.js"></script>
     <script src="app.js"></script>
     <script src="../theme/halo.js"></script>

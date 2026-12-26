@@ -7,6 +7,9 @@
   var C = window.HyadeCompat;
   var PAGE_URL = 'https://hyadeoss.github.io/compat/';
   var lastResult = null;
+  var lastSignals = null;
+  var L = window.hyadeLang;
+  function T(en, it) { return L.t(en, it); }
 
   function $(id) { return document.getElementById(id); }
 
@@ -22,12 +25,11 @@
     try {
       var canvas = document.createElement('canvas');
       var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-      if (!gl) return C.describeGpu('', false);
+      if (!gl) return { renderer: '', webgl: false };
       var info = gl.getExtension('WEBGL_debug_renderer_info');
-      var renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-      return C.describeGpu(renderer, true);
+      return { renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), webgl: true };
     } catch (error) {
-      return C.describeGpu('', false);
+      return { renderer: '', webgl: false };
     }
   }
 
@@ -38,7 +40,8 @@
       try { high = await uad.getHighEntropyValues(['bitness', 'platformVersion']); } catch (error) { high = {}; }
     }
     return {
-      os: C.parseOs({ ua: navigator.userAgent, platformVersion: high.platformVersion }),
+      ua: navigator.userAgent,
+      platformVersion: high.platformVersion,
       cores: navigator.hardwareConcurrency || null,
       memoryGb: typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null,
       gpu: readGpu(),
@@ -46,8 +49,18 @@
     };
   }
 
-  var FIT_TEXT = { great: 'Great fit', ok: 'Should work', poor: 'Unlikely' };
-  var STATUS_TEXT = { today: 'Works today', planned: 'Planned' };
+  // the same signals, scored and written in the language of the page
+  function assess(signals) {
+    var lang = L.get();
+    return C.assess({
+      os: C.parseOs({ ua: signals.ua, platformVersion: signals.platformVersion, bitness: signals.bitness, lang: lang }),
+      gpu: C.describeGpu(signals.gpu.renderer, signals.gpu.webgl, lang),
+      cores: signals.cores, memoryGb: signals.memoryGb, bitness: signals.bitness, lang: lang
+    });
+  }
+
+  var FIT_TEXT = { great: ['Great fit', 'Ottimo'], ok: ['Should work', 'Dovrebbe andare'], poor: ['Unlikely', 'Difficile'] };
+  var STATUS_TEXT = { today: ['Works today', 'Funziona già'], planned: ['Planned', 'In programma'] };
 
   function render(result) {
     lastResult = result;
@@ -64,7 +77,7 @@
       row.appendChild(el('span', 'factor-value', f.value));
       var bar = el('span', 'bar');
       bar.setAttribute('role', 'img');
-      bar.setAttribute('aria-label', f.points + ' out of ' + f.max);
+      bar.setAttribute('aria-label', f.points + T(' out of ', ' su ') + f.max);
       var fill = el('i');
       fill.style.width = Math.round((f.points / f.max) * 100) + '%';
       bar.appendChild(fill);
@@ -78,8 +91,8 @@
       var item = el('li', 'role fit-' + r.fit);
       var head = el('div', 'role-head');
       head.appendChild(el('strong', '', r.name));
-      head.appendChild(el('span', 'tag tag-' + r.status, STATUS_TEXT[r.status]));
-      head.appendChild(el('span', 'tag tag-fit', FIT_TEXT[r.fit]));
+      head.appendChild(el('span', 'tag tag-' + r.status, T.apply(null, STATUS_TEXT[r.status])));
+      head.appendChild(el('span', 'tag tag-fit', T.apply(null, FIT_TEXT[r.fit])));
       item.appendChild(head);
       item.appendChild(el('p', '', r.note));
       roles.appendChild(item);
@@ -91,13 +104,20 @@
     $('warnings-box').hidden = result.warnings.length === 0;
 
     $('result').hidden = false;
-    $('check').textContent = 'Check again';
-    $('verdict-title').focus();
+    label();
   }
 
+  function label() {
+    if (lastResult) $('check').textContent = T('Check again', 'Controlla di nuovo');
+  }
+  document.addEventListener('hyadelang', function () {
+    setStatus('');
+    if (lastSignals) render(assess(lastSignals));
+  });
+
   function shareText() {
-    return 'My old PC scored ' + lastResult.score + '/100 on the hyadeOS compatibility check: "' +
-      lastResult.verdict.title + '". Try yours: ' + PAGE_URL;
+    return T('My old PC scored ', 'Il mio vecchio PC ha preso ') + lastResult.score + T('/100 on the hyadeOS compatibility check: "', '/100 nel controllo di compatibilità di hyadeOS: «') +
+      lastResult.verdict.title + T('". Try yours: ', '». Prova il tuo: ') + PAGE_URL;
   }
 
   // The picture holds only the score and the verdict: no hardware details, so it is safe to post.
@@ -113,7 +133,7 @@
     g.fillRect(0, 0, w, h);
     g.fillStyle = '#f2f2f2';
     g.font = '600 34px ' + font;
-    g.fillText('Can your old PC live again?', 70, 100);
+    g.fillText(T('Can your old PC live again?', 'Il tuo vecchio PC può rinascere?'), 70, 100);
 
     var cx = 300, cy = 350, radius = 170;
     g.lineWidth = 26;
@@ -143,7 +163,7 @@
 
     g.fillStyle = accent;
     g.font = '600 30px ' + font;
-    g.fillText('hyadeos.github.io/compat', 70, 580);
+    g.fillText(PAGE_URL.replace(/^https:\/\//, '').replace(/\/$/, ''), 70, 580);
     return canvas;
   }
 
@@ -169,7 +189,7 @@
   function saveImage() {
     if (!lastResult) return;
     drawShareImage(lastResult).toBlob(function (blob) {
-      if (!blob) return setStatus('Could not create the image.');
+      if (!blob) return setStatus(T('Could not create the image.', 'Impossibile creare l’immagine.'));
       var url = URL.createObjectURL(blob);
       var link = document.createElement('a');
       link.href = url;
@@ -178,7 +198,7 @@
       link.click();
       link.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      setStatus('Image saved.');
+      setStatus(T('Image saved.', 'Immagine salvata.'));
     }, 'image/png');
   }
 
@@ -191,7 +211,7 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        function () { setStatus('Copied. Paste it anywhere.'); },
+        function () { setStatus(T('Copied. Paste it anywhere.', 'Copiato. Incollalo dove vuoi.')); },
         function () { setStatus(text); }
       );
       return;
@@ -202,8 +222,8 @@
   $('check').addEventListener('click', function () {
     var button = $('check');
     button.disabled = true;
-    collect().then(function (signals) { render(C.assess(signals)); }).catch(function () {
-      $('verdict-title').textContent = 'The check could not run';
+    collect().then(function (signals) { lastSignals = signals; render(assess(signals)); $('verdict-title').focus(); }).catch(function () {
+      $('verdict-title').textContent = T('The check could not run', 'Il controllo non è riuscito');
       $('result').hidden = false;
     }).then(function () { button.disabled = false; });
   });

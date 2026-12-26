@@ -17,9 +17,18 @@
     '6.1': 'Windows 7', '6.0': 'Windows Vista', '5.2': 'Windows XP', '5.1': 'Windows XP'
   };
 
-  // input: { ua, platform, platformVersion, bitness }  ->  { family, name, supported, note }
+  // Every text comes in English or Italian: t(lang)(english, italian).
+  function t(lang) { return function (en, it) { return lang === 'it' ? it : en; }; }
+
+  // Systems hyadeOS runs on are 64-bit: the Windows installer is x64 only, and the packages that come
+  // with the source (bcrypt) have no 32-bit x86 build. On Linux and macOS it needs Node.js 22, which
+  // needs macOS 11 or later; browsers that hide the macOS version say 10.15.7 on every newer Mac.
+  // input: { ua, platformVersion, bitness, lang }  ->  { family, name, supported, note }
   function parseOs(input) {
     var ua = String((input && input.ua) || '');
+    var T = t(input && input.lang);
+    var bitness = input && input.bitness;
+    var need64 = T('hyadeOS needs a 64-bit system.', 'hyadeOS richiede un sistema a 64 bit.');
     var nt = /Windows NT (\d+\.\d+)/.exec(ua);
     if (nt) {
       var name = WINDOWS_NT[nt[1]] || 'Windows';
@@ -27,27 +36,45 @@
       if (nt[1] === '10.0' && major >= 13) name = 'Windows 11';
       else if (nt[1] === '10.0' && major > 0) name = 'Windows 10';
       var modern = nt[1] === '10.0';
+      var x86 = bitness ? bitness === '32' : !/Win64|WOW64|ARM/.test(ua);
       return {
-        family: 'windows', name: name, supported: modern,
-        note: modern ? '' : 'Recent Electron, which hyadeOS runs on, needs Windows 10 or later.'
+        family: 'windows', name: name, supported: modern && !x86,
+        note: !modern ? T('Recent Electron, which hyadeOS runs on, needs Windows 10 or later.', 'Le versioni recenti di Electron, su cui gira hyadeOS, richiedono Windows 10 o successivo.') : x86 ? need64 : ''
       };
     }
     if (/Android|iPhone|iPad|iPod/.test(ua)) {
-      return { family: 'mobile', name: 'Phone or tablet', supported: false, note: 'This looks like a phone or tablet. Open this page on the old PC.' };
+      return { family: 'mobile', name: T('Phone or tablet', 'Telefono o tablet'), supported: false, note: T('This looks like a phone or tablet. Open this page on the old PC.', 'Sembra un telefono o un tablet. Apri questa pagina sul vecchio PC.') };
     }
     if (/CrOS/.test(ua)) {
-      return { family: 'chromeos', name: 'ChromeOS', supported: false, note: 'ChromeOS cannot run hyadeOS.' };
+      return { family: 'chromeos', name: 'ChromeOS', supported: false, note: T('ChromeOS cannot run hyadeOS.', 'hyadeOS non può girare su ChromeOS.') };
     }
-    if (/Mac OS X|Macintosh/.test(ua)) return { family: 'macos', name: 'macOS', supported: true, note: '' };
-    if (/Linux|X11/.test(ua)) return { family: 'linux', name: 'Linux', supported: true, note: '' };
-    return { family: 'unknown', name: 'Unknown system', supported: null, note: 'The system could not be identified.' };
+    if (/Mac OS X|Macintosh/.test(ua)) {
+      // Chrome and Edge tell the real version; otherwise only versions below the frozen 10.15.7 are real.
+      var real = String((input && input.platformVersion) || '');
+      var seen = /Mac OS X (\d+)[._](\d+)/.exec(ua) || [];
+      var version = real ? real.split('.') : seen.slice(1);
+      var major = Number(version[0]), minor = Number(version[1]);
+      if (major >= 11) return { family: 'macos', name: 'macOS', supported: true, note: '' };
+      var old = T('hyadeOS needs macOS 11 or later.', 'hyadeOS richiede macOS 11 o successivo.');
+      if (major === 10 && (real || minor < 15)) return { family: 'macos', name: 'macOS ' + major + '.' + minor, supported: false, note: old };
+      return { family: 'macos', name: 'macOS', supported: null, note: old + ' ' + T('This browser does not say which version you have.', 'Questo browser non dice quale versione hai.') };
+    }
+    if (/FreeBSD/.test(ua)) return { family: 'freebsd', name: 'FreeBSD', supported: bitness !== '32' && !/i[3-6]86/.test(ua), note: /i[3-6]86/.test(ua) || bitness === '32' ? need64 : '' };
+    if (/Linux|X11/.test(ua)) {
+      if (/armv[67]/.test(ua)) return { family: 'linux', name: 'Linux (ARM, 32-bit)', supported: null, note: T('A 32-bit ARM board: hyadeOS has not been tested on it.', 'Una scheda ARM a 32 bit: hyadeOS non è stato provato qui.') };
+      // "i686 on x86_64" is a 32-bit browser on a 64-bit system
+      if (/i[3-6]86(?! on x86_64)/.test(ua) || bitness === '32') return { family: 'linux', name: 'Linux (32-bit)', supported: false, note: need64 };
+      return { family: 'linux', name: 'Linux', supported: true, note: '' };
+    }
+    return { family: 'unknown', name: T('Unknown system', 'Sistema sconosciuto'), supported: null, note: T('The system could not be identified.', 'Non è stato possibile riconoscere il sistema.') };
   }
 
-  function describeGpu(renderer, webgl) {
-    if (!webgl) return { hardware: false, old: false, label: 'No WebGL (graphics acceleration is off or missing)' };
+  function describeGpu(renderer, webgl, lang) {
+    var T = t(lang);
+    if (!webgl) return { hardware: false, old: false, label: T('No WebGL (graphics acceleration is off or missing)', 'Niente WebGL (l’accelerazione grafica è spenta o manca)') };
     var text = String(renderer || '');
-    if (!text) return { hardware: null, old: false, label: 'Hidden by the browser' };
-    if (SOFTWARE_GPU.test(text)) return { hardware: false, old: false, label: text + ' (software drawing)' };
+    if (!text) return { hardware: null, old: false, label: T('Hidden by the browser', 'Nascosta dal browser') };
+    if (SOFTWARE_GPU.test(text)) return { hardware: false, old: false, label: text + T(' (software drawing)', ' (disegno via software)') };
     return { hardware: true, old: VERY_OLD_GPU.test(text), label: text };
   }
 
@@ -60,10 +87,10 @@
     return 40;
   }
 
-  function memoryLabel(gb) {
-    if (gb === null || gb === undefined) return 'Hidden by the browser (Firefox and Safari do not tell)';
-    if (gb >= 8) return '8 GB or more';
-    return 'About ' + gb + ' GB';
+  function memoryLabel(gb, T) {
+    if (gb === null || gb === undefined) return T('Hidden by the browser (Firefox and Safari do not tell)', 'Nascosta dal browser (Firefox e Safari non la dicono)');
+    if (gb >= 8) return T('8 GB or more', '8 GB o più');
+    return T('About ', 'Circa ') + gb + ' GB';
   }
 
   function corePoints(cores) {
@@ -74,10 +101,11 @@
     return 25;
   }
 
-  // signals: { os, cores, memoryGb, gpu, bitness }
+  // signals: { os, cores, memoryGb, gpu, bitness, lang }
   function assess(signals) {
-    var os = signals.os || parseOs({});
-    var gpu = signals.gpu || describeGpu('', true);
+    var T = t(signals.lang);
+    var os = signals.os || parseOs({ lang: signals.lang });
+    var gpu = signals.gpu || describeGpu('', true, signals.lang);
     var mem = signals.memoryGb === undefined ? null : signals.memoryGb;
     var cores = signals.cores || null;
 
@@ -85,10 +113,10 @@
     var osPoints = os.supported === false ? 0 : os.supported === true ? 15 : 8;
 
     var factors = [
-      { id: 'memory', label: 'Memory', value: memoryLabel(mem), points: memoryPoints(mem), max: 40 },
-      { id: 'cpu', label: 'Processor', value: cores ? cores + ' threads' : 'Hidden by the browser', points: corePoints(cores), max: 25 },
-      { id: 'gpu', label: 'Graphics', value: gpu.label, points: gpuPoints, max: 20 },
-      { id: 'os', label: 'System', value: os.name + (signals.bitness === '32' ? ' (32-bit)' : ''), points: osPoints, max: 15 }
+      { id: 'memory', label: T('Memory', 'Memoria'), value: memoryLabel(mem, T), points: memoryPoints(mem), max: 40 },
+      { id: 'cpu', label: T('Processor', 'Processore'), value: cores ? cores + T(' threads', ' thread') : T('Hidden by the browser', 'Nascosto dal browser'), points: corePoints(cores), max: 25 },
+      { id: 'gpu', label: T('Graphics', 'Grafica'), value: gpu.label, points: gpuPoints, max: 20 },
+      { id: 'os', label: T('System', 'Sistema'), value: os.name + (signals.bitness === '32' && !/32-bit/.test(os.name) ? ' (32-bit)' : ''), points: osPoints, max: 15 }
     ];
     var score = factors.reduce(function (sum, f) { return sum + f.points; }, 0);
     if (mem !== null && mem <= 1) score = Math.min(score, 30);
@@ -96,29 +124,28 @@
 
     var verdict;
     if (os.supported === false) {
-      verdict = { id: 'blocked', title: 'Not on this system yet', text: 'hyadeOS needs Windows 10 or later, or a recent Linux or macOS.' };
+      verdict = { id: 'blocked', title: T('Not on this system yet', 'Su questo sistema non ancora'), text: T('hyadeOS needs a 64-bit computer with Windows 10 or later, Linux, macOS 11 or later, or FreeBSD.', 'hyadeOS richiede un computer a 64 bit con Windows 10 o successivo, Linux, macOS 11 o successivo, oppure FreeBSD.') };
     } else if (score >= 85) {
-      verdict = { id: 'reborn', title: 'Reborn', text: 'This PC can run hyadeOS comfortably, whatever role you give it.' };
+      verdict = { id: 'reborn', title: T('Reborn', 'Rinato'), text: T('This PC can run hyadeOS comfortably, whatever role you give it.', 'Questo PC fa girare hyadeOS comodamente, qualunque ruolo gli dai.') };
     } else if (score >= 60) {
-      verdict = { id: 'alive', title: 'Alive and useful', text: 'Good for a shared PC, a family PC or a TV box.' };
+      verdict = { id: 'alive', title: T('Alive and useful', 'Vivo e utile'), text: T('Good for a shared PC, a family PC or a TV box.', 'Va bene come PC condiviso, PC di famiglia o box per la TV.') };
     } else if (score >= 40) {
-      verdict = { id: 'light', title: 'Light duty', text: 'It will run, with limits. A simple, single-purpose role suits it best.' };
+      verdict = { id: 'light', title: T('Light duty', 'Compiti leggeri'), text: T('It will run, with limits. A simple, single-purpose role suits it best.', 'Funzionerà, con dei limiti. Gli si addice un compito semplice e unico.') };
     } else {
-      verdict = { id: 'tough', title: 'Probably too old for now', text: 'It is likely to struggle. We want to change that in the future.' };
+      verdict = { id: 'tough', title: T('Probably too old for now', 'Per ora forse troppo vecchio'), text: T('It is likely to struggle. We want to change that in the future.', 'Probabilmente farà fatica. In futuro vogliamo cambiarlo.') };
     }
 
     var warnings = [];
     if (os.note) warnings.push(os.note);
-    if (gpu.hardware === false) warnings.push('Your browser is not using the graphics card. Updating the graphics driver can change this result a lot.');
-    if (mem === null) warnings.push('Your browser hides the memory, so that part of the score is a guess. Chrome or Edge show it.');
-    if (mem !== null && mem >= 8) warnings.push('Browsers report at most 8 GB, so the real memory may be higher.');
-    if (signals.bitness === '32') warnings.push('A 32-bit system was detected. hyadeOS is built for 64-bit systems.');
+    if (gpu.hardware === false) warnings.push(T('Your browser is not using the graphics card. Updating the graphics driver can change this result a lot.', 'Il browser non sta usando la scheda grafica. Aggiornare il driver può cambiare molto il risultato.'));
+    if (mem === null) warnings.push(T('Your browser hides the memory, so that part of the score is a guess. Chrome or Edge show it.', 'Il browser nasconde la memoria, quindi quella parte del punteggio è una stima. Chrome ed Edge la mostrano.'));
+    if (mem !== null && mem >= 8) warnings.push(T('Browsers report at most 8 GB, so the real memory may be higher.', 'I browser dichiarano al massimo 8 GB: la memoria reale può essere di più.'));
 
-    return { score: score, verdict: verdict, factors: factors, roles: roles(os, mem, cores, gpu), warnings: warnings };
+    return { score: score, verdict: verdict, factors: factors, roles: roles(os, mem, cores, gpu, T), warnings: warnings };
   }
 
   // Roles are plans, not products yet. Only the shared PC can be set up today (guest account and time limits).
-  function roles(os, mem, cores, gpu) {
+  function roles(os, mem, cores, gpu, T) {
     var supported = os.supported !== false;
     var ramKnown = mem !== null;
     var ram4 = !ramKnown || mem >= 4;
@@ -131,14 +158,14 @@
     var retro = !supported || !ram2 ? 'poor' : 'ok';
 
     return [
-      { id: 'shared', name: 'Shared or kids PC', fit: shared, status: 'today',
-        note: 'Works today: a guest account that resets itself, plus time limits.' },
-      { id: 'tv', name: 'Smart TV box', fit: tv, status: 'planned',
-        note: 'Planned. YouTube and your own files; some paid streaming services may not work.' },
-      { id: 'simple', name: 'PC for grandparents', fit: simple, status: 'planned',
-        note: 'Planned. A simpler desktop that cannot be broken.' },
-      { id: 'retro', name: 'Retro machine', fit: retro, status: 'planned',
-        note: 'Planned, later. Old games and old systems in a window.' }
+      { id: 'shared', name: T('Shared or kids PC', 'PC condiviso o per bambini'), fit: shared, status: 'today',
+        note: T('Works today: a guest account that resets itself, plus time limits.', 'Funziona già: un account ospite che si azzera da solo, più i limiti di tempo.') },
+      { id: 'tv', name: T('Smart TV box', 'Box per la TV'), fit: tv, status: 'planned',
+        note: T('Planned. YouTube and your own files; some paid streaming services may not work.', 'In programma. YouTube e i tuoi file; alcuni servizi di streaming a pagamento potrebbero non funzionare.') },
+      { id: 'simple', name: T('PC for grandparents', 'PC per i nonni'), fit: simple, status: 'planned',
+        note: T('Planned. A simpler desktop that cannot be broken.', 'In programma. Un desktop più semplice, che non si può rompere.') },
+      { id: 'retro', name: T('Retro machine', 'Macchina retrò'), fit: retro, status: 'planned',
+        note: T('Planned, later. Old games and old systems in a window.', 'In programma, più avanti. Vecchi giochi e vecchi sistemi in una finestra.') }
     ];
   }
 

@@ -31,11 +31,11 @@ for (const f of pages) {
   const noindex = /name="robots" content="noindex/.test(s);
   if (!/<html[^>]*\blang="/.test(s)) err(`${r}: <html> has no lang`);
   if (!/name="viewport"/.test(s)) err(`${r}: no viewport meta`);
-  if (!/<title>[^<]+<\/title>/.test(s)) err(`${r}: no <title>`);
+  if (!/<title\b[^>]*>[^<]+<\/title>/.test(s)) err(`${r}: no <title>`);
   if (!noindex) {
     if (!/name="description"\s+content="[^"]{20,}/.test(s)) err(`${r}: no meta description`);
     if (!/rel="canonical"/.test(s)) err(`${r}: no canonical link`);
-    if (!/property="og:image"/.test(s)) err(`${r}: no og:image`);
+    for (const tag of ['og:image', 'og:title', 'og:url', 'twitter:card']) if (!new RegExp(`(property|name)="${tag}"`).test(s)) err(`${r}: no ${tag}`);
     if (!/rel="icon"/.test(s)) err(`${r}: no favicon link`);
     const url = BASE + '/' + (r === 'index.html' ? '' : r.replace(/index\.html$/, ''));
     if (r !== '404.html' && !r.startsWith('reveal/') && !inSitemap.includes(url)) err(`${r}: ${url} is missing from sitemap.xml`);
@@ -57,6 +57,8 @@ for (const f of pages) {
     if (fs.existsSync(target) && fs.statSync(target).isDirectory()) target = path.join(target, 'index.html');
     if (!fs.existsSync(target)) err(`${r}: broken link ${u}`);
   }
+  // two languages: English is in the HTML (readable without JavaScript), Italian in data-it
+  for (const m of markup.matchAll(/<([a-z0-9]+)\b[^<>]*?\sdata-it="[^"]*"[^<>]*><\/\1>/g)) if (r !== 'demo/index.html' && !r.startsWith('reveal/')) err(`${r}: no English text: ${m[0].slice(0, 70)}`);
   // spelling of the GitHub organisation: hyadeOSS, never hyadeos / hyadeoss
   for (const m of s.matchAll(/github\.com\/(hyadeo[sS]+)\b/g)) if (m[1] !== 'hyadeOSS') err(`${r}: use github.com/hyadeOSS, found ${m[0]}`);
 }
@@ -74,6 +76,13 @@ const secret = /(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{
 for (const f of own) {
   if (/\.(png|webp|jpg|jpeg|gif|woff2?|ttf|ico|svg)$/i.test(f)) continue;
   if (secret.test(fs.readFileSync(f, 'utf8'))) err(`${rel(f)}: looks like it contains a secret`);
+}
+
+// the site's own scripts print addresses too (the compatibility image did, wrongly)
+for (const f of own) {
+  const r = rel(f);
+  if (!r.endsWith('.js') || r.startsWith('tools/')) continue;
+  if (/hyadeos\.github\.io|github\.com\/(?!hyadeOSS\b)hyadeo[sS]+\b/.test(fs.readFileSync(f, 'utf8'))) err(`${r}: wrong spelling of hyadeoss.github.io or github.com/hyadeOSS`);
 }
 
 // size budget: pages stay light, the demo copy is the one big thing

@@ -4,11 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HyadeOS (formerly mariowOS) — by hyadeProject</title>
-<meta name="description" content="HyadeOS (formerly mariowOS) is a free, fast, open-source desktop that runs on Windows, macOS and Linux as a separate space. Developed by hyadeProject.">
+<title data-it="HyadeOS (prima mariowOS) — di hyadeProject">HyadeOS (formerly mariowOS) — by hyadeProject</title>
+<meta name="description" content="HyadeOS (formerly mariowOS) is a free, fast, open-source desktop that runs on Windows, macOS and Linux as a separate space. Developed by hyadeProject." data-it-content="HyadeOS (prima mariowOS) è un desktop libero, veloce e open source che gira su Windows, macOS e Linux come spazio separato. Sviluppato da hyadeProject.">
 <link rel="canonical" href="https://hyadeoss.github.io/">
 <meta name="theme-color" content="#07050f">
-<link rel="icon" href="reveal/hyadeos-logo.svg">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HyadeOS (formerly mariowOS) — by hyadeProject">
 <meta property="og:description" content="Free and open source. Runs on Windows, macOS and Linux as a separate space.">
@@ -147,11 +149,28 @@
   @media (max-width:900px) { .nav a:not(.dl) { display:none; } }
   @media (max-width:640px) { .rail { display:none; } }
   @media (max-width:860px) {
-    section, section.flip { grid-template-columns:minmax(0,1fr); height:100vh; height:100svh; min-height:0; align-content:center; padding:84px 20px 28px; gap:clamp(12px,2.6vh,24px); }
+    section, section.flip { grid-template-columns:minmax(0,1fr); min-height:100vh; min-height:100svh; align-content:center; padding:84px 20px 28px; gap:clamp(12px,2.6vh,24px); }
     section.flip .copy { order:0; }
     .glyph, .glyph.big { position:static; width:clamp(40px,7vh,64px); margin:0 0 -6px; opacity:.9; }
     @media (max-height:740px) { .glyph, .glyph.big { display:none; } }
   }
+  /* a phone held sideways: nothing is cut off, text and picture side by side when there is room */
+  @media (max-height:560px) {
+    .scroll-container { scroll-snap-type:none; }
+    header { padding-top:8px; padding-bottom:8px; }
+    section, section.flip { padding:72px clamp(16px,4vw,40px) 24px; gap:clamp(14px,3vw,32px); }
+    .glyph, .glyph.big { display:none; }
+    h1 { font-size:clamp(1.5rem,8vh,2.2rem); }
+    h2 { font-size:clamp(1.4rem,7vh,2rem); }
+    p { font-size:.95rem; line-height:1.45; }
+    .btns { margin-top:14px; }
+  }
+  @media (max-height:560px) and (min-width:600px) {
+    section, section.flip { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    section.flip .copy { order:2; }
+    section.last { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width:400px) { header { padding-left:12px; padding-right:12px; } .logo, .logo img { height:24px; } .nav { gap:8px; } .nav a.dl { padding:9px 12px; } }
   @media (prefers-reduced-motion:reduce) {
     .scroll-container { scroll-behavior:auto; }
     .logo::after { display:none; }
@@ -163,21 +182,33 @@
     .pins path { stroke-dashoffset:0; transition:none; } .pins .dot, .pins .tag { transition:none; transform:translate(-50%,-50%) scale(1); opacity:1; }
   }
 </style>
+<noscript><style>
+  .frame, .glyph, .lang, .rail, #sky { display:none; }
+  section, section.flip { grid-template-columns:minmax(0,1fr) !important; min-height:0; padding-top:40px; padding-bottom:40px; }
+  .hero { padding-top:150px; }
+  header { flex-wrap:wrap; gap:8px; }
+  .nav { flex-wrap:wrap; }
+  .nav a:not(.dl) { display:inline; }
+  html, body { overflow:auto; height:auto; }
+  .scroll-container { height:auto; overflow:visible; }
+  header { position:static; }
+  .hero { padding-top:40px; }
+</style></noscript>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-it="Vai al contenuto">Skip to content</a>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="./" aria-label="HyadeOS"><img src="reveal/hyadeos-logo.svg" alt="HyadeOS"></a>
-  <nav class="nav" aria-label="Main">
-    <a href="developers/index.html" data-en="Developers" data-it="Sviluppatori"></a>
-    <a href="compat/index.html" data-en="Compatibility" data-it="Compatibilità"></a>
-    <a href="security/index.html" data-en="Security" data-it="Sicurezza"></a>
-    <a href="demo/index.html" data-en="Demo" data-it="Demo"></a>
-    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
+  <nav class="nav" aria-label="Main" data-it-label="Principale">
+    <a href="developers/index.html" data-it="Sviluppatori">Developers</a>
+    <a href="compat/index.html" data-it="Compatibilità">Compatibility</a>
+    <a href="security/index.html" data-it="Sicurezza">Security</a>
+    <a href="demo/index.html" data-it="Demo">Demo</a>
+    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
     <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
-    <a class="dl" href="get/index.html" data-en="Download" data-it="Scarica"></a>
-    <button class="lang" id="lang" type="button" aria-label="Language">IT</button>
+    <a class="dl" href="get/index.html" data-it="Scarica">Download</a>
+    <button class="lang" id="lang" type="button" aria-label="Language" data-it-label="Lingua">IT</button>
   </nav>
 </header>
 <div class="scroll-container" id="scroller">
@@ -185,11 +216,11 @@
   <section class="hero">
 <div class="glyph" aria-hidden="true"><svg viewBox="0 0 459 449" id="G1"></svg></div>
     <div class="copy">
-      <h1 class="kin" id="h1" data-en="A desktop that runs inside the system you already have." data-it="Un desktop che gira dentro il sistema che hai già."></h1>
-      <p data-en="HyadeOS is free and open source. It runs on Windows, macOS and Linux as a separate space: its files, browser and messages stay apart from the system underneath." data-it="HyadeOS è libero e open source. Gira su Windows, macOS e Linux come uno spazio separato: i suoi file, il browser e i messaggi restano distinti dal sistema che c'è sotto."></p>
+      <h1 class="kin" id="h1" data-it="Un desktop che gira dentro il sistema che hai già.">A desktop that runs inside the system you already have.</h1>
+      <p data-it="HyadeOS è libero e open source. Gira su Windows, macOS e Linux come uno spazio separato: i suoi file, il browser e i messaggi restano distinti dal sistema che c'è sotto.">HyadeOS is free and open source. It runs on Windows, macOS and Linux as a separate space: its files, browser and messages stay apart from the system underneath.</p>
       <div class="btns">
-        <a class="btn primary" href="get/index.html" data-en="Download" data-it="Scarica"></a>
-        <a class="btn" href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Read the docs" data-it="Leggi la documentazione"></a>
+        <a class="btn primary" href="get/index.html" data-it="Scarica">Download</a>
+        <a class="btn" href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Leggi la documentazione">Read the docs</a>
       </div>
     </div>
     <div class="frame" data-mask="circle" data-img="reveal/shot-desktop.webp" data-alt-en="The HyadeOS desktop" data-alt-it="Il desktop di HyadeOS" data-hero="1"></div>
@@ -197,8 +228,8 @@
 
   <section>
     <div class="copy">
-      <h2 data-en="Dock, search and control panel." data-it="Dock, ricerca e pannello di controllo."></h2>
-      <p data-en="Pin your apps to the dock, search from the taskbar, and open the control panel to change Wi-Fi, volume and brightness." data-it="Fissa le app nel dock, cerca dalla barra e apri il pannello di controllo per cambiare Wi-Fi, volume e luminosità."></p>
+      <h2 data-it="Dock, ricerca e pannello di controllo.">Dock, search and control panel.</h2>
+      <p data-it="Fissa le app nel dock, cerca dalla barra e apri il pannello di controllo per cambiare Wi-Fi, volume e luminosità.">Pin your apps to the dock, search from the taskbar, and open the control panel to change Wi-Fi, volume and brightness.</p>
     </div>
     <div class="frame" data-mask="inset" data-img="reveal/shot-desktop.webp" data-alt-en="Desktop with dock and taskbar" data-alt-it="Desktop con dock e barra"
       data-pins='[{"x":640,"y":702,"lx":640,"ly":585,"en":"Dock: your apps","it":"Dock: le tue app"},{"x":80,"y":702,"lx":215,"ly":625,"en":"Search from the taskbar","it":"Cerca dalla barra"},{"x":1200,"y":702,"lx":1010,"ly":520,"en":"Wi-Fi, volume, brightness","it":"Wi-Fi, volume, luminosità"}]'></div>
@@ -206,17 +237,17 @@
 
   <section class="flip">
     <div class="copy">
-      <h2 data-en="Every setting in one app." data-it="Ogni impostazione in un'unica app."></h2>
-      <p data-en="Wi-Fi, Bluetooth, wallpaper and style, accessibility, users and updates. The Updater installs new versions without leaving HyadeOS." data-it="Wi-Fi, Bluetooth, sfondo e stile, accessibilità, utenti e aggiornamenti. L'Updater installa le nuove versioni senza uscire da HyadeOS."></p>
+      <h2 data-it="Ogni impostazione in un'unica app.">Every setting in one app.</h2>
+      <p data-it="Wi-Fi, Bluetooth, sfondo e stile, accessibilità, utenti e aggiornamenti. Il programma di aggiornamento installa le nuove versioni senza uscire da HyadeOS.">Wi-Fi, Bluetooth, wallpaper and style, accessibility, users and updates. The Updater installs new versions without leaving HyadeOS.</p>
     </div>
     <div class="frame" data-mask="curtain" data-img="reveal/shot-settings.webp" data-alt-en="HyadeOS Settings" data-alt-it="Impostazioni di HyadeOS"
-      data-pins='[{"x":34,"y":152,"lx":330,"ly":152,"en":"Wi-Fi and Bluetooth","it":"Wi-Fi e Bluetooth"},{"x":34,"y":440,"lx":330,"ly":440,"en":"Wallpaper and style","it":"Sfondo e stile"},{"x":34,"y":610,"lx":330,"ly":610,"en":"Updater: new versions","it":"Updater: nuove versioni"}]'></div>
+      data-pins='[{"x":34,"y":152,"lx":330,"ly":152,"en":"Wi-Fi and Bluetooth","it":"Wi-Fi e Bluetooth"},{"x":34,"y":440,"lx":330,"ly":440,"en":"Wallpaper and style","it":"Sfondo e stile"},{"x":34,"y":610,"lx":330,"ly":610,"en":"Updater: new versions","it":"Aggiornamenti: nuove versioni"}]'></div>
   </section>
 
   <section>
     <div class="copy">
-      <h2 data-en="Apps from the Store." data-it="App dallo Store."></h2>
-      <p data-en="Weather, ACode and HyadeCalc install from public GitHub repositories. Anyone can submit an app." data-it="Meteo, ACode e HyadeCalc si installano da repository pubblici su GitHub. Chiunque può proporre un'app."></p>
+      <h2 data-it="App dallo Store.">Apps from the Store.</h2>
+      <p data-it="Meteo, ACode e HyadeCalc si installano da repository pubblici su GitHub. Chiunque può proporre un'app.">Weather, ACode and HyadeCalc install from public GitHub repositories. Anyone can submit an app.</p>
     </div>
     <div class="frame" data-mask="curtain" data-img="reveal/shot-store.webp" data-alt-en="The HyadeOS Store" data-alt-it="Lo Store di HyadeOS"
       data-pins='[{"x":664,"y":190,"lx":930,"ly":95,"en":"Get: install from GitHub","it":"Get: installa da GitHub"},{"x":100,"y":254,"lx":330,"ly":345,"en":"Submit an app of your own","it":"Proponi una tua app"},{"x":826,"y":262,"lx":1010,"ly":380,"en":"ACode: the code editor","it":"ACode: l’editor di codice"}]'></div>
@@ -224,36 +255,36 @@
 
   <section class="flip">
     <div class="copy">
-      <h2 data-en="Cepheus, the kernel, in its own language." data-it="Cepheus, il kernel, nel suo linguaggio."></h2>
-      <span class="wip" data-en="Work in progress" data-it="In sviluppo (WIP)"></span>
-      <p data-en="Cepheus is the HyadeOS kernel. It is being built with Archimede, a language made for HyadeOS: close to C, with safer integers and slices, compiled straight to x86-64. Today Cepheus runs on Node.js; the Archimede compiler and the native kernel are still in development, and the syntax is a draft." data-it="Cepheus è il kernel di HyadeOS. Lo stiamo costruendo con Archimede, un linguaggio nato per HyadeOS: vicino al C, con interi e slice più sicuri, compilato direttamente per x86-64. Oggi Cepheus gira su Node.js; il compilatore Archimede e il kernel nativo sono ancora in sviluppo, e la sintassi è una bozza."></p>
+      <h2 data-it="Cepheus, il kernel, nel suo linguaggio.">Cepheus, the kernel, in its own language.</h2>
+      <span class="wip" data-it="In sviluppo (WIP)">Work in progress</span>
+      <p data-it="Cepheus è il kernel di HyadeOS. Lo stiamo costruendo con Archimede, un linguaggio nato per HyadeOS: vicino al C, con interi e slice più sicuri, compilato direttamente per x86-64. Oggi Cepheus gira su Node.js; il compilatore Archimede e il kernel nativo sono ancora in sviluppo, e la sintassi è una bozza.">Cepheus is the HyadeOS kernel. It is being built with Archimede, a language made for HyadeOS: close to C, with safer integers and slices, compiled straight to x86-64. Today Cepheus runs on Node.js; the Archimede compiler and the native kernel are still in development, and the syntax is a draft.</p>
     </div>
     <div class="frame" data-mask="inset" data-term="3"></div>
   </section>
 
   <section>
     <div class="copy">
-      <h2 data-en="On FreeBSD, the whole screen." data-it="Su FreeBSD, tutto lo schermo."></h2>
-      <span class="wip" data-en="Work in progress" data-it="In sviluppo (WIP)"></span>
-      <p data-en="On a FreeBSD computer HyadeOS can start at boot and be the only thing on screen, like an appliance. It manages Wi-Fi, settings and updates itself. Not finished yet, but it works." data-it="Su un computer FreeBSD, HyadeOS può partire all'avvio ed essere l'unica cosa sullo schermo, come un elettrodomestico. Gestisce da sé Wi-Fi, impostazioni e aggiornamenti. Non è ancora finito, ma funziona."></p>
+      <h2 data-it="Su FreeBSD, tutto lo schermo.">On FreeBSD, the whole screen.</h2>
+      <span class="wip" data-it="In sviluppo (WIP)">Work in progress</span>
+      <p data-it="Su un computer FreeBSD, HyadeOS può partire all'avvio ed essere l'unica cosa sullo schermo, come un apparecchio dedicato. Gestisce da sé Wi-Fi, impostazioni e aggiornamenti. Non è ancora finito, ma funziona.">On a FreeBSD computer HyadeOS can start at boot and be the only thing on screen, like an appliance. It manages Wi-Fi, settings and updates itself. Not finished yet, but it works.</p>
     </div>
     <div class="frame" data-mask="inset" data-term="2"></div>
   </section>
 
   <section class="flip">
     <div class="copy">
-      <h2 data-en="Build your own." data-it="Creane una tua."></h2>
-      <p data-en="One terminal command installs an app from a folder in your home, for example <code>store add ~/Projects/myapp</code>. ACode is the built-in editor." data-it="Un comando nel terminale installa un'app da una cartella della tua home, ad esempio <code>store add ~/Projects/myapp</code>. ACode è l'editor integrato."></p>
-      <div class="btns"><a class="btn primary" href="developers/index.html" data-en="For developers" data-it="Per sviluppatori"></a></div>
+      <h2 data-it="Creane una tua.">Build your own.</h2>
+      <p data-it="Un comando nel terminale installa un'app da una cartella della tua home, ad esempio <code>store add ~/Projects/myapp</code>. ACode è l'editor integrato.">One terminal command installs an app from a folder in your home, for example <code>store add ~/Projects/myapp</code>. ACode is the built-in editor.</p>
+      <div class="btns"><a class="btn primary" href="developers/index.html" data-it="Per sviluppatori">For developers</a></div>
     </div>
     <div class="frame" data-mask="inset" data-term="1"></div>
   </section>
 
   <section>
     <div class="copy">
-      <h2 data-en="Try it in your browser." data-it="Provala nel browser."></h2>
-      <p data-en="The real desktop runs in this page, with nothing to install. Open Files, write a note, add a calendar event. What you create stays in this browser (local storage and one small cookie), and the Reset button wipes it. Installing apps, the web browser and Messages are off in the demo." data-it="Il desktop vero gira in questa pagina, senza installare nulla. Apri File, scrivi una nota, aggiungi un evento al calendario. Quello che crei resta in questo browser (archiviazione locale e un piccolo cookie) e il pulsante Azzera lo cancella. Installare app, il browser web e Messaggi sono disattivati nella demo."></p>
-      <div class="btns"><a class="btn primary" href="demo/index.html" data-en="Open the demo" data-it="Apri la demo"></a></div>
+      <h2 data-it="Provalo nel browser.">Try it in your browser.</h2>
+      <p data-it="Il desktop vero gira in questa pagina, senza installare nulla. Apri File, scrivi una nota, aggiungi un evento al calendario. Quello che crei resta in questo browser (archiviazione locale e un piccolo cookie) e il pulsante Azzera lo cancella. Installare app, il browser web e Messaggi sono disattivati nella demo.">The real desktop runs in this page, with nothing to install. Open Files, write a note, add a calendar event. What you create stays in this browser (local storage and one small cookie), and the Reset button wipes it. Installing apps, the web browser and Messages are off in the demo.</p>
+      <div class="btns"><a class="btn primary" href="demo/index.html" data-it="Apri la demo">Open the demo</a></div>
     </div>
     <div class="frame" data-mask="corner" data-img="reveal/shot-desktop.webp" data-alt-en="The HyadeOS desktop in the demo" data-alt-it="Il desktop di HyadeOS nella demo"></div>
   </section>
@@ -261,10 +292,10 @@
   <section class="last">
 <div class="glyph big" aria-hidden="true"><svg viewBox="0 0 459 449" id="G2"></svg></div>
     <div class="copy">
-      <h2 data-en="Try HyadeOS." data-it="Prova HyadeOS."></h2>
-      <p data-en="It is free. Questions and ideas go to our Discord." data-it="È gratuito. Domande e idee si portano sul nostro Discord."></p>
+      <h2 data-it="Prova HyadeOS.">Try HyadeOS.</h2>
+      <p data-it="È gratuito. Domande e idee si portano sul nostro Discord.">It is free. Questions and ideas go to our Discord.</p>
       <div class="btns">
-        <a class="btn primary" href="get/index.html" data-en="Download" data-it="Scarica"></a>
+        <a class="btn primary" href="get/index.html" data-it="Scarica">Download</a>
         <a class="btn" href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
         <a class="btn" href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
       </div>
@@ -272,24 +303,25 @@
   </section>
 </main>
 <footer>
-  <span data-en="HyadeOS is free and open source." data-it="HyadeOS è libero e open source."></span>
+  <span data-it="HyadeOS è libero e open source.">HyadeOS is free and open source.</span>
   <nav>
-    <a href="get/index.html" data-en="Download" data-it="Scarica"></a>
-    <a href="developers/index.html" data-en="Developers" data-it="Sviluppatori"></a>
-    <a href="demo/index.html" data-en="Demo" data-it="Demo"></a>
-    <a href="privacy/index.html" data-en="Privacy" data-it="Privacy"></a>
-    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-en="Docs" data-it="Documentazione"></a>
+    <a href="get/index.html" data-it="Scarica">Download</a>
+    <a href="developers/index.html" data-it="Sviluppatori">Developers</a>
+    <a href="demo/index.html" data-it="Demo">Demo</a>
+    <a href="compat/index.html" data-it="Compatibilità">Compatibility</a>
+    <a href="security/index.html" data-it="Sicurezza (in inglese)">Security</a>
+    <a href="privacy/index.html" data-it="Privacy">Privacy</a>
+    <a href="https://mariowstech.gitbook.io/mariowos-docs/" rel="noopener" data-it="Documentazione">Docs</a>
     <a href="https://discord.gg/QxjDUeQGMu" rel="noopener">Discord</a>
     <a href="https://github.com/hyadeOSS/" rel="noopener">GitHub</a>
   </nav>
 </footer>
 </div>
-<nav class="rail" id="rail" aria-label="Sections"></nav>
+<nav class="rail" id="rail" aria-label="Sections" data-it-label="Sezioni"></nav>
+<script src="theme/lang.js"></script>
 <script>
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lang = 'en';
-  try { lang = localStorage.getItem('hyadeosSiteLang') || (/^it/i.test(navigator.language) ? 'it' : 'en'); } catch (e) {}
 
   var STAR = '<path d="M72.9748 4.25183C75.5281 -1.41728 83.4575 -1.41728 86.0108 4.25183L106.728 50.2512C107.428 51.806 108.645 53.061 110.165 53.796L154.899 75.4297C160.347 78.0649 160.347 85.9423 154.899 88.5774L110.165 110.211C108.645 110.946 107.428 112.201 106.728 113.757L86.0108 159.756C83.4575 165.425 75.5281 165.425 72.9748 159.756L52.2574 113.757C51.5571 112.201 50.3404 110.946 48.8206 110.211L4.08662 88.5774C-1.36221 85.9423 -1.36221 78.0649 4.08662 75.4297L48.8206 53.796C50.3404 53.061 51.5571 51.806 52.2574 50.2512L72.9748 4.25183Z" /><path d="M98.1534 300.321C100.782 294.908 108.382 294.908 111.01 300.321L131.75 343.038C132.494 344.569 133.744 345.788 135.283 346.477L178.735 365.97C184.431 368.526 184.431 376.736 178.735 379.292L135.283 398.785C133.744 399.474 132.494 400.692 131.75 402.224L111.01 444.94C108.382 450.354 100.782 450.354 98.1534 444.94L77.4139 402.224C76.67 400.692 75.4196 399.474 73.8812 398.785L30.4288 379.292C24.7327 376.736 24.7328 368.526 30.4288 365.97L73.8812 346.477C75.4196 345.788 76.67 344.569 77.4139 343.038L98.1534 300.321Z" /><path d="M269.613 33.8688C275.108 21.4695 292.44 21.4695 297.935 33.8688L343.608 136.923C345.105 140.3 347.723 143.035 351.005 144.648L450.201 193.399C461.889 199.144 461.889 216.055 450.201 221.799L351.005 270.55C347.723 272.163 345.105 274.898 343.608 278.275L297.935 381.329C292.44 393.729 275.108 393.729 269.613 381.329L223.94 278.275C222.443 274.898 219.825 272.163 216.543 270.55L117.347 221.799C105.659 216.055 105.659 199.144 117.347 193.399L216.543 144.648C219.825 143.035 222.443 140.3 223.94 136.923L269.613 33.8688Z" />';
   ['G1','G2'].forEach(function (id) { document.getElementById(id).innerHTML = STAR; });
@@ -330,7 +362,7 @@
   frames.forEach(function (f) {
     var inner = document.createElement('div'); inner.className = 'inner'; f.appendChild(inner);
     if (f.dataset.img) {
-      var im = document.createElement('img'); im.src = f.dataset.img; im.alt = ''; im.setAttribute('data-alt-en', f.dataset.altEn); im.setAttribute('data-alt-it', f.dataset.altIt);
+      var im = document.createElement('img'); im.src = f.dataset.img; im.alt = f.dataset.altEn; im.setAttribute('data-it-alt', f.dataset.altIt);
       if (!f.dataset.hero) im.loading = 'lazy'; inner.appendChild(im);
     }
     if (f.dataset.term) {
@@ -348,11 +380,11 @@
       pins.forEach(function (p, k) {
         var path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'M' + p.x + ' ' + p.y + ' L' + p.lx + ' ' + p.ly); path.setAttribute('pathLength', '1'); path.style.setProperty('--k', k); svg.appendChild(path);
         var d = document.createElement('span'); d.className = 'dot'; d.style.cssText = 'left:' + (p.x / 12.8) + '%;top:' + (p.y / 7.2) + '%;--k:' + k; box.appendChild(d);
-        var t = document.createElement('span'); t.className = 'tag'; t.style.cssText = 'left:' + (p.lx / 12.8) + '%;top:' + (p.ly / 7.2) + '%;--k:' + k; t.setAttribute('data-en', p.en); t.setAttribute('data-it', p.it); box.appendChild(t);
+        var t = document.createElement('span'); t.className = 'tag'; t.style.cssText = 'left:' + (p.lx / 12.8) + '%;top:' + (p.ly / 7.2) + '%;--k:' + k; t.textContent = p.en; t.setAttribute('data-it', p.it); box.appendChild(t);
       });
       box.setAttribute('aria-hidden', 'true');
       var ul = document.createElement('ul'); ul.className = 'sr';
-      pins.forEach(function (p) { var li = document.createElement('li'); li.setAttribute('data-en', p.en); li.setAttribute('data-it', p.it); ul.appendChild(li); });
+      pins.forEach(function (p) { var li = document.createElement('li'); li.textContent = p.en; li.setAttribute('data-it', p.it); ul.appendChild(li); });
       inner.appendChild(ul);
       inner.appendChild(box);
     }
@@ -391,21 +423,11 @@
   addEventListener('resize', layoutAll);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutAll);
 
-  function apply() {
-    document.documentElement.lang = lang;
-    document.querySelectorAll('[data-en]').forEach(function (el) {
-      if (el.id === 'h1') { splitTitle(el, el.getAttribute('data-' + lang)); return; }
-      el.innerHTML = el.getAttribute('data-' + lang);
-    });
-    document.querySelectorAll('img[data-alt-en]').forEach(function (i) { i.alt = i.getAttribute('data-alt-' + lang); });
-    document.getElementById('lang').textContent = lang === 'en' ? 'IT' : 'EN';
-    termReset(); layoutAll();
-  }
-  document.getElementById('lang').addEventListener('click', function () {
-    lang = lang === 'en' ? 'it' : 'en';
-    try { localStorage.setItem('hyadeosSiteLang', lang); } catch (e) {}
-    apply();
-  });
+  window.hyadeLang.apply(); // the labels and pictures built above
+  // the title is split into words again after its text changes (theme/lang.js writes it)
+  var h1 = document.getElementById('h1');
+  function relang() { splitTitle(h1, h1.textContent.trim()); termReset(); layoutAll(); }
+  document.addEventListener('hyadelang', relang);
 
   // typewriter in the terminal frames
   var SCRIPTS = {
@@ -462,7 +484,7 @@
   secs.forEach(function (sec) { railObs.observe(sec); });
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   document.getElementById('scroller').addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
-  apply(); update();
+  relang(); update();
   setTimeout(function () { var h = frames[0]; h.classList.add('on'); }, 1700);
 })();
 </script>

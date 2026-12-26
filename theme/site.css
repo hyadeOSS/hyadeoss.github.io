@@ -90,3 +90,13 @@ th { text-transform:none; }
 /* skip link: first thing a keyboard user reaches */
 .skip { position:absolute; left:12px; top:-60px; z-index:100; padding:10px 16px; border-radius:10px; background:var(--ink); color:var(--bg); font-weight:600; text-decoration:none; }
 .skip:focus { top:12px; }
+
+/* language button (theme/lang.js) */
+.site-head .lang { flex:none; min-height:40px; min-width:44px; background:none; color:var(--ink); border:1.5px solid var(--ink); border-radius:10px; padding:6px 12px; font:600 .9rem var(--mw-font); cursor:pointer; }
+.site-head .lang:hover { background:#fff; color:var(--bg); }
+@media (max-width:400px) { .site-head { padding:10px 12px; gap:8px; } .site-head .logo, .site-head .logo img { height:22px; } .site-head nav a.dl { padding:9px 12px; } }
+
+/* small labels stay readable, on phones too */
+.kicker, .eyebrow, .panel-index, .chip, .code-head, .code-head span, .code .copy, .copy, .frame-cap, th, .note-tag, .notice-tag, .sev, .tag, .meta span, .toc summary { font-size:max(.75rem, 12px); }
+/* pages opened sideways on a phone: less room above and below */
+@media (max-height:560px) { .site-head { padding-top:8px; padding-bottom:8px; } main, .docs { padding-top:5rem !important; } }
